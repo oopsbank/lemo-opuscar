@@ -203,7 +203,7 @@ const HERO_JOB = { t0: 22.15, tIn: .5, tFill: 1.2, tMove: .4, fillSpin: .5, dwel
 const ALARM = u => Math.max(Math.sin(Math.PI * seg(u, .72, .9)), Math.sin(Math.PI * seg(u, .95, 1.13)));   // the chaos alarm: two short pulses
 const CHAOS_JOB = { t0: 28.65, tIn: .3, tFill: .3, tMove: .3, dwell: 2.6, clamp: 30.1, chaos: true, body: '#f6f4ee', stripe: '#2f7fd8', sq: null };
 const TRAY = [['#f6f4ee', '#2f7fd8', '#111114'], ['#cfe8ff', '#1f4fd8', '#173a8a'], ['#d8342a', '#ffffff', '#2fb84a'], ['#ffd84a', '#d8342a', '#d8231a'], ['#f6f4ee', '#7d5aa8', '#7d5aa8']];
-const QUEUE = [TRAY[2], TRAY[3], TRAY[4], ['#ffffff', '#1f5fd8', '#0c0c0e'], TRAY[1], ['#e8f8e0', '#2fb84a', '#d8231a']], QT0 = 32.1, QSTEP = .5, QGAP = .14;   // the 4th (beeps at ~33.95, last in the shot) looks like Gus's: black on white
+const QUEUE = [TRAY[3], TRAY[4], ['#ffffff', '#1f5fd8', '#14b83a'], ['#ffffff', '#1f5fd8', '#0c0c0e'], TRAY[1], TRAY[2]], QT0 = 32.1, QSTEP = .5, QGAP = .14;   // the 4th (beeps at ~33.95, last in the shot) looks like Gus's: black on white
 // the queue: tube i sits at XS + (n - i) * QGAP, where n steps up by one every QSTEP; the station tube beeps, is clamped and cut, then moves on
 function queueBelt(t) {
   FX.hideTubes(); const p = (t - QT0) / QSTEP, n = Math.floor(p) + ss(clamp((p - Math.floor(p)) / .35)), f = p - Math.floor(p);
@@ -255,7 +255,7 @@ const SHOTS = [
       gym.pose = { lh: [-46, -100], bendL: 14, rh: thr < .5 ? hold : [lerp(40, 70, thr), lerp(-140, -175, thr)], bendR: -18, brows: u > .5 ? 'shock' : 'up', mouth: u > .5 ? 'o' : 'flat', open: 1, look: u < .5 ? [.4, .3] : [.3, .2], sq: u > .6 ? 1.05 : 1, ...(talk('gym', tc) ?? {}) };
       shaker.visible = true; shaker.position.copy(handWorld(gym, [-46, -100], .08)).add(V(0, .06, 0));
       const hp = handWorld(gym, hold, .22);
-      const near = ss(seg(u, .45, .62)), lens = camRel(.05, -.115, -.5), at = hp.clone().add(V(0, -.07, 0)).lerp(lens, near);   // on "Black" the tube comes to the lens
+      const near = ss(seg(u, .45, .62)), lens = camRel(.085, -.115, -.5), at = hp.clone().add(V(0, -.07, 0)).lerp(lens, near);   // on "Black" the tube comes to the lens
       if (thr < .05) orient(YTUBE, at, V(-.15, 1, .1).lerp(camDir(0, 1, 0), near), V(0, 0, 1).lerp(camDir(0, 0, 1), near), lerp(1.8, 1.38, near));
       else { const k = u - 1.95; YTUBE.group.visible = true; YTUBE.group.scale.setScalar(1.38); YTUBE.group.position.copy(lens).add(V(.6 * k, 2.2 * k - 6 * k * k, .3 * k)); YTUBE.group.position.y = Math.max(.03, YTUBE.group.position.y); YTUBE.group.rotation.set(k * 14, k * 9, 0); }
       BOXH.forEach((b, n) => { const kk = eo(seg(u, 0, .3)), sd = n ? 1 : -1; b.visible = u < .6; b.material = BOXMAT[0]; b.scale.setScalar(1.5); b.position.copy(hp).add(V(sd * (.04 + .3 * kk), .1 + .16 * kk - 1.1 * u * u, .05 * kk)); b.rotation.set(kk * 1.2, 0, -sd * kk * 1.9); });   // halves fly apart left/right
@@ -326,13 +326,12 @@ const SHOTS = [
       orient(NTUBE, camRel(-.12, -.15, -.65 + tap), V(1, .18, .3), V(-.15, 0, 1));
       FISTS.nana.mesh.visible = true; FISTS.nana.mesh.position.copy(NTUBE.group.position.clone().addScaledVector(NTUBE.group.up.clone().applyQuaternion(NTUBE.group.quaternion), .05).add(V(0, -.005, .02))); FISTS.nana.mesh.lookAt(camera.position); FISTS.nana.mesh.scale.setScalar(.38); } },
   // —— factory ——
-  // the machine is the subject (eye, belt, tubes, sharp, most of the frame); Nana and Gus stand behind the belt like operators, Nana points at the eye
+  // the machine is the subject (eye, belt, tubes, sharp, most of the frame); Nana stands behind the belt like an operator and points at the eye (Gus is out of this frame)
   { t0: 18.7, t1: 20.55, name: 'factory', loc: 'F',
-    cam: u => { const w = 1 - eo(u / .22); return { pos: LV(FW(.48, 1.45, 1.35), FW(.44, 1.45, 1.2), ss(u / 1.85)).add(V(w * -.8, 0, 0)), look: FW(-.25 - w * .7, 1.02, -.35), fov: 52, focus: 1.75, aper: 5 }; },
+    cam: u => { const k = ss(u / .55); return { pos: LV(FW(.48, 1.45, 1.35), FW(.44, 1.45, 1.2), ss(u / 1.85)), look: LV(FW(-.4, 2.7, -2.57), FW(-.25, 1.02, -.35), k), fov: 52, focus: lerp(4.2, 1.75, k), aper: 5 }; },   // opens on the sign, tilts down to the machine
     set(u, tc) { FX.beltTex.offset.x = -(tc * .5 % 1);
-      nana.visible = true; nana.pos.copy(FW(-.72, 0, -.95));
+      nana.visible = true; nana.pos.copy(FW(-.86, 0, -.95));
       nana.pose = { lh: [-24, -96], rh: [lerp(30, 70, ss(u / .4)), lerp(-96, -132, ss(u / .4))], bendR: -6, brows: 'up', mouth: 'smile', look: [.8, -.1], turn: .3, ...(talk('nana', tc) ?? {}) };
-      gus.visible = true; gus.pos.copy(FW(-1.25, 0, -1.25)); gus.pose = { lh: [-30, -80], rh: [30, -80], brows: 'up', mouth: 'flat', look: [.8, -.1], turn: .3, cream: .5 };
       runBelt(tc, [17.9, 18.5, 19.1, 19.7].map((t0, i) => ({ t0, body: '#ffffff', stripe: ['#1f5fd8', '#d8342a', '#2fb84a', '#7d5aa8'][i], sq: '#0c0c0e', dwell: .8, fast: 1.4 }))); } },
   { t0: 20.55, t1: 22.6, name: 'eye', loc: 'F',
     cam: u => ({ pos: LV(FW(.0, FX.BY + .45, .95), FW(.0, FX.BY + .45, .82), ss(u / 1.75)), look: FW(-.02, FX.BY + .31, -.19), fov: 36, focus: 1.05, aper: 7 }),   // the eye above the caption line
@@ -366,7 +365,7 @@ const SHOTS = [
         if (G.opts.body !== '#ffffff' || G.opts.square !== '#0c0c0e' || G.opts.stripe !== '#1f5fd8') { G.opts.body = '#ffffff'; G.opts.stripe = '#1f5fd8'; G.setSquare('#0c0c0e'); }
         G.setSeal(1, 0, 0); G.setFill(1); G.group.position.set(XS + .13, FX.BY + .026, 0); G.group.rotation.set(0, 0, 0); G.group.scale.setScalar(1); }
       if (u > 1.1) CREAM.forEach((m, i) => { if (i >= 9) return; m.visible = true; m.scale.setScalar(.7);   // the mess: paste on the crooked crimp, blobs that land on the belt (to the left) and stay
-        if (i < 2) { const T = cur?.T ?? FX.pool[0]; if (!T || !T.group.visible) { m.visible = false; return; } T.group.updateMatrixWorld(true); m.position.copy(T.mesh.localToWorld(V(i ? -.012 : .014, T.L * (.97 + i * .03), .015))); return; }
+        if (i < 2) { const T = cur?.T ?? FX.pool[0]; if (!T || !T.group.visible) { m.visible = false; return; } T.group.updateMatrixWorld(true); m.position.copy(T.mesh.localToWorld(V(i ? -.012 : .014, T.L * (.97 + i * .03), .015))); m.scale.setScalar(1.05); return; }
         const vx = -.05 - hash(i) * .35, vy = .5 + hash(i * 2) * .9, vz = .05 + hash(i * 5) * .2, g = 4.5, y0 = FX.BY + .22, yl = FX.BY + .03;
         const kl = (vy + Math.sqrt(vy * vy + 2 * g * (y0 - yl))) / g, k = Math.min(u - 1.15, kl);
         if (k < 0) { m.visible = false; return; }
@@ -487,6 +486,11 @@ function inkLastSign() {   // the LAST ONE! tag's text, drawn at render time (dr
   const c = m.material.map.image, g = c.getContext('2d'); g.fillStyle = '#ffd84a'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#d8231a'; g.lineWidth = 10; g.strokeRect(6, 6, 244, 116);
   g.fillStyle = '#d8231a'; g.font = '800 64px Baloo2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LAST ONE!', 128, 70); m.material.map.needsUpdate = true; MK.lastSignInked = true;
 }
+function crossMark(x, y, r, a) {   // a hand-drawn red X (bad), the partner of the green check
+  if (a <= 0) return; og.save(); og.globalAlpha = a; og.lineCap = 'round'; og.strokeStyle = '#1c1418'; og.lineWidth = 30;
+  const X = () => { og.beginPath(); og.moveTo(x - r, y - r); og.lineTo(x + r, y + r); og.moveTo(x + r, y - r); og.lineTo(x - r, y + r); og.stroke(); };
+  X(); og.strokeStyle = '#ff3b30'; og.lineWidth = 18; X(); og.restore();
+}
 function vignetteSpot(a) { if (a <= 0) return; const g = og.createRadialGradient(W * .5, H * .42, 200, W * .5, H * .42, 1100); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(10,6,12,${.55 * a})`); og.save(); og.fillStyle = g; og.fillRect(0, 0, W, H); og.restore(); }
 
 let texts = [];
@@ -515,8 +519,8 @@ function render(t) {
   if (N === 'rip') { pow('RIIIP!', W * .3, H * .22, t, 5.37, .5, '#ffffff', -.1, 104); ring(MTUBE.squareWorld(), t, 5.6, 110, '#ffd84a'); }
   if (N === 'gym') { pow('RIIIP!', W * .32, H * .2, t, 5.97, .45, '#ffd84a', .1, 104); if (u < 1.9) ring(YTUBE.squareWorld(), t, 6.2, u > .55 ? 130 : 56, '#ff3b30'); pow('BOING!', W * .7, H * .3, t, 8.1, .15, '#ffd84a', .1, 96); sweat(gym, t, 6.9, -1); }
   if (N === 'last' && u >= 1.2) { vignetteSpot(ss(seg(t, 9.65, 10.05))); const p = proj(TUBE_SPOT.clone().add(V(0, .12, 0))); if (t > 9.85) { og.save(); og.globalAlpha = .6 + .4 * Math.sin(t * 12); og.fillStyle = '#ffffff'; og.beginPath(); for (let a = 0; a < 8; a++) { const r = a % 2 ? 14 : 46; og.lineTo(p[0] + 70 + Math.cos(a / 8 * 6.28) * r, p[1] - 110 + Math.sin(a / 8 * 6.28) * r); } og.fill(); og.restore(); }
-    ring(HERO.squareWorld(), t, 10.0, 130, '#ffd84a'); label('LAST ONE!', W * .5, H * .1, '#ffd84a', 124, clamp((t - 9.9) / .15)); }
-  if (N === 'race') { speedLines(t, 1, 1); pow('ZOOOM!', W * .6, H * .2, t, 10.8, 1.0, '#ffd84a', -.08, 120); }
+    ring(HERO.squareWorld(), t, 10.0, 130, '#ffd84a'); label('LAST ONE!', W * .5, H * .175, '#ffd84a', 124, clamp((t - 9.9) / .15)); }
+  if (N === 'race') { speedLines(t, 1, 1); pow('ZOOOM!', W * .6, H * .245, t, 10.8, 1.0, '#ffd84a', -.08, 120); }
   if (N === 'tug') { const p = proj(TUBE_SPOT); if (u < .35) burst(p[0], p[1], t, 11.9, '#ffffff'); else pow('STRETCH!', W * .5, H * .22, t, 12.3, 1.0, '#7be07b', -.06, 100); if (u > .6) sweat(gus, t, 12.5, -1); }
   if (N === 'splat') { burst(W * .45, H * .42, t, 13.35, '#ffffff'); whiteout(1 - clamp((t - 13.35) / .08)); pow('SPLAT!', W * .5, H * .25, t, 13.4, .75, '#ffffff', -.1, 170); }
   if (N === 'wrong') { stamp(t, 14.25, H * .42); }
@@ -531,8 +535,9 @@ function render(t) {
     if (t > 26.8 && T && T.group.visible) ring(T.squareWorld(), t, 26.8, 120, '#ffd84a'); }   // the finished tail: the square right at the cut edge
   if (N === 'chaos') { redWash(ALARM(u)); const T0 = FX.pool[0];
     if (u > .7 && u < 1.15 && T0 && T0.group.visible) { const p = T0.mesh.localToWorld(V(0, T0.L * .89, T0.R)); ring(p, t, 29.7, 44); label('NO SQUARE', proj(p)[0], proj(p)[1] - 110, '#ff6a50', 60, clamp((u - .72) / .12)); }
-    pow('SPLURT!', W * .55, H * .26, t, 30.15, .5, '#ffffff', -.12, 120); if (u > 1.3) { const T1 = FX.pool[0]; if (T1 && T1.group.visible) ring(T1.mesh.localToWorld(V(0, T1.L * .93, 0)), t, 30.35, u >= 1.6 ? 120 : 60, '#ff3b30'); }
-    if (u >= 1.6) { const G = FX.pool[1]; if (G && G.group.visible) { const q = proj(G.mesh.localToWorld(V(0, G.L, 0))); pow('✓', q[0], q[1] - 150, t, 30.65, 1.45, '#7be07b', 0, 130); } } }
+    pow('SPLURT!', W * .55, H * .26, t, 30.15, .5, '#ffffff', -.12, 120); if (u > 1.3) { const T1 = FX.pool[0]; if (T1 && T1.group.visible) ring(T1.mesh.localToWorld(V(0, T1.L * (u >= 1.6 ? .5 : .93), 0)), t, u >= 1.6 ? 30.65 : 30.35, u >= 1.6 ? 105 : 60, '#ff3b30'); }   // clean look: the ring on the crooked pinch
+    if (u >= 1.6) { const G = FX.pool[1]; if (G && G.group.visible) { const q = proj(G.mesh.localToWorld(V(0, G.L, 0))); pow('✓', q[0], q[1] - 150, t, 30.65, 1.45, '#7be07b', 0, 130); }
+      const B = FX.pool[0]; if (B && B.group.visible) { const q = proj(B.mesh.localToWorld(V(0, B.L, 0))); crossMark(q[0] - 60, q[1] - 170, 46, clamp((t - 30.65) / .12)); } } }
   if (N === 'belt') { const p = (tc - QT0) / QSTEP, f = p - Math.floor(p), i = Math.floor(p), T = FX.pool[i]; if (T && f > .38 && i < QUEUE.length) { ring(T.squareWorld(), t, QT0 + i * QSTEP + .38 * QSTEP, 40, '#ffd84a'); pow('BEEP!', W * .8, H * .17, t, QT0 + i * QSTEP + .4 * QSTEP, .25, '#7be07b', -.08, 90); } }
   if (N === 'answer') ring(NTUBE.squareWorld(), t, 34.75, 95, '#ffd84a');
   if (N === 'hug') ring(GTUBE.squareWorld(), t, 41.35, 48, '#ffd84a');
