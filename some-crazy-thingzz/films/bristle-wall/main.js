@@ -121,9 +121,9 @@ function placeBristles(t, C) {
   for (let i = 0; i < BR.length; i++) { const b = BR[i], p = P(b.s); p.x = b.sd * (SKIRT - .01); p.y += .3 + b.r * .045;
     if (cs && b.sd === cs[0] && b.s > cs[1] && b.s < cs[2]) { _m.makeScale(0, 0, 0); bristles.setMatrixAt(i, _m); brTips.setMatrixAt(i, _m); continue; }
     let dx = -b.sd, dy = -.12 + b.r * .05, dz = 0, len = b.len, f = 0;
-    for (const q of fluff) { if (q.sd !== b.sd) continue; const d = Math.abs(b.s - q.s); if (d < q.w) f = Math.max(f, q.amt * (1 - d / q.w)); }
+    let calm = false; for (const q of fluff) { if (q.sd !== b.sd) continue; const d = Math.abs(b.s - q.s); if (d < q.w) { const ff = q.flat ? q.amt * Math.min(1, (q.w - d) / (q.w * .4)) : q.amt * (1 - d / q.w); if (ff > f) { f = ff; calm = !!q.calm; } } }
     const amb = .02 * Math.sin(t * 2.3 + b.s * 3 + b.ph);
-    dy += amb + f * (.55 + .4 * Math.sin(b.ph * 3 + t * 14)); dz += f * .5 * Math.sin(b.ph * 5 + t * 9) + amb; dx *= 1 - f * .35; len *= 1 + f * .15;
+    dy += amb + f * (calm ? .9 + .06 * Math.sin(b.ph * 3 + t * 5) : .55 + .4 * Math.sin(b.ph * 3 + t * 14)); dz += (calm ? 0 : f * .5 * Math.sin(b.ph * 5 + t * 9)) + amb; dx *= 1 - f * .35; len *= 1 + f * .15;
     _d.set(dx, dy, dz).normalize(); _q.setFromUnitVectors(_up, _d);
     if (cp) { _seg.set(p, _p.copy(p).addScaledVector(_d, len)); _seg.closestPointToPoint(cp, true, _cp); if (_cp.distanceTo(cp) < cr) { _m.makeScale(0, 0, 0); bristles.setMatrixAt(i, _m); brTips.setMatrixAt(i, _m); continue; } }
     _m.compose(p, _q, _s.set(1, len, 1)); bristles.setMatrixAt(i, _m);
@@ -410,13 +410,14 @@ shot(22, 25, 'ride', t => { const s = sqv(t); return { pos: PX(s + 5.2, -1.0, 2.
 shot(25, 27.4, 'top', t => { const s = sSquish(t); return { pos: PX(s - .5, .3, 3.6), look: PX(s + .2, .5, 0), fov: 46, focus: 3.5, aper: 3 }; });
 shot(27.4, 28.6, 'toe', t => { const s = sSquish(t); return { pos: PX(s + .8, .35, 1.0), look: PX(s, 1.55, .1), fov: 36, focus: 1.6, aper: 6 }; });
 // 28.9–30 the slit between the step and the skirt, glowing
-shot(28.6, 30.1, 'slit', t => { const s = sSquish(t) + 1.0, k = seg(t, 28.6, 30.1); return { pos: PR(s - .25 + .06 * k, 1.3, 1.3), look: PR(s + .1 + .06 * k, 1.83, 0), fov: 22, focus: 1.45, aper: 5, cullS: [1, s - .9, s + .9] }; });
+shot(28.6, 30.1, 'slit', t => { const q = sSquish(t), k = ss(seg(t, 28.6, 29.3)), ls = q + lerp(.55, .3, k);   // the camera slides down the glowing slit to Squish's toe: tread, yellow edge, slit, skirt, bristles
+  return { pos: PX(ls + 1.15, 1.25, 1.5), look: PX(ls, 1.8, .02), fov: 40, focus: 1.9, aper: 2.5 }; });
 // 30–42 the gap
 shot(30.1, 31.6, 'gap', t => { const s = sSquish(t); return { cull: .5,  pos: PX(s + .55, .7, .85), look: PX(s, 1.72, .04), fov: 30, focus: 1.35, aper: 7, shake: .3 }; });
 shot(31.6, 33.0, 'face', t => { const s = sSquish(t); return { cull: .6,  pos: PX(s + .35, 1.05, .95), look: PX(s, 1.45, .25), fov: 40, focus: .85, aper: 8, shake: .5 }; });
 shot(33.0, 35.0, 'fight', t => { const s = sSquish(t); return { cull: .55,  pos: PX(s - .85, .55, .6), look: PX(s, 1.5, .2), fov: 44, focus: 1.3, aper: 6, shake: .5 }; });
 shot(35.0, 36.1, 'stretch', t => { const s = sSquish(t), k = seg(t, 35, 36.1); return { pos: PR(s - 1.0 - .1 * k, .95, .95), look: PR(s, 1.5, .1), fov: 40, focus: 1.3, aper: 5, shake: .3, cullS: [1, s - 1.2, s + .8] }; });
-shot(36.1, 37.0, 'mom', t => { const s = sqv(t); return { pos: PX(s - 1.3, -1.1, 1.8), look: PX(s + 1.7, .2, .2), fov: 46, focus: 2.2, aper: 3.5, shake: .6 }; });
+shot(36.1, 37.0, 'mom', t => { const m = sqv(t); return { pos: PX(m + 2.8, 1.45, 2.9), look: PX(m + 1.6, .9, .3), fov: 48, focus: 3.0, aper: 1.5 }; });   // from above Squish: the wall of boots, Mom hopping and waving behind it
 shot(37.0, 39.0, 'teeth', t => { const s = sSquish(t); return { cull: .5,  pos: PX(s + 2.4, .35, 1.25), look: PX(s + .3, 1.15, .15), fov: 40, focus: 2.4, aper: 3, shake: .8 }; });
 shot(39.0, 42.0, 'duke', t => { const s = sDuke(t); return { pos: PX(s + .9, .2, .55), look: PX(s, .7, .3), fov: 40, focus: 1.0, aper: 7, shake: .6 }; });
 // 42–50 the red button
@@ -527,6 +528,7 @@ function setScene(t) {
     const ms = sqv(t); mPos = PR(ms, -.55); mEyes = { lid: .1, lx: .3 };
     if (t > T.slip && t < T.momUp) { mLean = .35 * ss(seg(t, T.slip + .3, T.slip + .8)); mEyes = { lid: .1, ly: -.9 }; }
     if (t > T.momUp) { mEyes = { lid: 0, pup: lerp(1, .3, ss(seg(t, T.momUp, T.momUp + .3))), lx: .3, ly: .3 }; const k = ss(seg(t, T.boots, T.boots + .4)); mPos = PR(ms + .55 * k - .25 * ss(seg(t, T.boots + .4, T.boots + .7)), -.4 + .3 * k); mSq = 1 + jelly(t, T.boots + .4, .25); }
+    if (t > 36.05 && t < 37.0) { const rk = ss(seg(t, 36.05, 36.25)) * (1 - ss(seg(t, 36.8, 37.0))); mPos.y += .2 * Math.abs(Math.sin((t - 36.05) * Math.PI * 2.6)) * rk; }   // hops behind the boots
     if (t > T.run) { const k = ss(seg(t, T.run, T.run + .9)); mPos = LV(mPos, PR(s - .35, .7), k); mPos.y += Math.abs(Math.sin(k * Math.PI * 4)) * .15 * (1 - k); mYaw = .5 * k; }
     if (t > T.land) { mPos = PR(sqv(t) + .3, -.55); mYaw = .3; mEyes = { lid: .3, lx: .3, ly: -.2 }; }
     if (t > T.tear && t < T.morning) { mPos = PR(sqv(t) + .3, -.55); }
@@ -543,6 +545,7 @@ function setScene(t) {
       else if (t > T.pull && t < T.sploink) { e = strapP.clone().add(V(0, .02 * i, 0)); }
       else if ((t < T.slip + .3 && i === 1)) { e = strapP; }
       else if (t > T.slip && t < T.momUp) { e = loc(momBody, V(i ? .1 : -.1, .05, .25)).add(V(Math.sin(t * 14 + i) * .03, 0, 0)); }
+      else if (t > 36.05 && t < 37.0) { const k = ss(seg(t, 36.05, 36.3)), w = Math.sin(t * 15 + i * 2.5); e = LV(loc(momBody, V(i ? .2 : -.2, .08, .05)), a.clone().add(V((i ? .16 : -.16) + w * .07, .4 + w * .05, .1)), k); }   // waving over the boots
       else e = loc(momBody, V(i ? .2 : -.2, .08, .05 + Math.sin(t * 2 + i) * .03));
       const mid = LV(a, e, .5).add(V(0, .12, 0)); momLaces[i].set([a, LV(a, mid, .5).add(V(0, .04, 0)), mid, e]); momAglets[i].position.copy(e); } }
   // —— Duke's laces pulling too (46.9–48) ——
@@ -552,7 +555,7 @@ function setScene(t) {
   if (t < 15) { fluff.push({ sd: 1, s: dS ?? 0, w: .6, amt: t > T.rub2 && t < T.pat ? 1 : t > T.pat && t < T.pat + .3 ? .2 : .25 + .1 * Math.sin(t * 7.5) }); }
   else if (t < T.turn) fluff.push({ sd: 1, s: sDuke(t), w: .6, amt: .25 });
   if (t > T.lean && t < T.land) { const s = sSquish(t); fluff.push({ sd: 1, s, w: .7, amt: t < T.squeeze ? .9 : t < T.bite ? .6 : t < 44.2 ? 1 + .3 * Math.sin(t * 30) : .4 }); }
-  if (t > 28.4 && t < 30.2) fluff.push({ sd: 1, s: sSquish(t) + 1.0, w: .9, amt: 1.4 * ss(seg(t, 28.5, 28.9)) });
+  if (t > 28.4 && t < 30.3) fluff.push({ sd: 1, s: sSquish(t) + .8, w: 1.1, amt: 2.5 * ss(seg(t, 28.45, 28.75)) * (1 - ss(seg(t, 30.0, 30.3))), calm: true, flat: true });   // the slit insert: the bristles stand on end along the skirt, the slit glows under them
   if (t > T.truth1 && t < T.morning) fluff.push({ sd: 1, s: sSquish(t), w: 2, amt: -.15 * ss(seg(t, 50.5, 52)) });
   if (t > T.flip) { const s = sFlip(t); fluff.push({ sd: 1, s, w: .6, amt: .5 + .3 * Math.sin(t * 8) }); }
   for (const c of CR) if (c.esc && c.rub && t < T.morning) fluff.push({ sd: Math.sign(c.x || 1), s: stepS(c.i % NSTEP), w: .5, amt: .3 });
@@ -570,7 +573,7 @@ function setScene(t) {
   if (t > 30 && t < 65) mood.hide = t > T.truth1 - .6 && t < 56 ? [sqv(t) - .3, sqv(t) + 4.2] : [sqv(t) - 2.5, sqv(t) + 5];
   placeCrowd(t, mood);
   // —— gap breathing, alarm, button ——
-  for (const g of gapGlow) g.g.material.opacity = Math.min(1, (.12 + .1 * Math.sin(t * 2 + g.s)) * (1 + 6 * Math.max(danger, slitK)) * (1 + 1.5 * slitK * Math.max(0, 1 - Math.abs(g.s - (sSquish(t) ?? 0) - 1.0) / 1.5)) * (t > T.stop && t < T.morning ? .4 : 1)
+  for (const g of gapGlow) g.g.material.opacity = Math.min(1, (.12 + .1 * Math.sin(t * 2 + g.s)) * (1 + 6 * Math.max(danger, slitK)) * (1 + 1.5 * slitK * Math.max(0, 1 - Math.abs(g.s - (sSquish(t) ?? 0) - .5) / 1.5)) * (t > T.stop && t < T.morning ? .4 : 1)
     + (g.sd > 0 ? 1 : 0) * flash0 * .9 * Math.max(0, 1 - Math.abs(g.s - sDuke(t) + .2) / 1.6));
   gapMat.color.set('#1a0503').lerp(new THREE.Color('#b01a08'), Math.max(slitK, danger * .75, flash0 * .7));
   button.position.y = BTN.y + .75 - (t > T.button ? .06 * Math.exp(-(t - T.button) * 3) + .03 : 0);
@@ -578,7 +581,7 @@ function setScene(t) {
   alarm.intensity = danger * ss(seg(t, 34.8, 35.6)) * (t < T.stop ? 25 : 8) * (.5 + .5 * Math.sin(t * 12));   // no red on the bristles while the text says they aren't the danger
   alarmLamp.material.color.set(danger > .05 ? (Math.sin(t * 12) > 0 ? '#ff3a1a' : '#5a0a05') : '#5a0a05');
   gapLight.distance = .9;
-  if (squished) { gapLight.position.copy(PX(sSquish(t), HALF + .02, -.25)); gapLight.intensity = 2.2 * danger; } else if (flash0 > 0) { gapLight.position.copy(PX(sDuke(t) - .2, HALF + .02, -.1)); gapLight.intensity = 2.5 * flash0; } else gapLight.intensity = 0;
+  if (squished) { gapLight.position.copy(PX(sSquish(t), HALF + .02, -.25)); gapLight.intensity = (t > 30.0 && t < 35.0) ? 0 : 2.2 * danger; }   // 30–35: no red light on the bristles under 'THE BRUSHES AREN'T THE DANGER' else if (flash0 > 0) { gapLight.position.copy(PX(sDuke(t) - .2, HALF + .02, -.1)); gapLight.intensity = 2.5 * flash0; } else gapLight.intensity = 0;
   // —— light & colour: honey morning → steel blue + red sweep → warm → bright ——
   const cool = danger;
   sun.color.set('#ffd9a0').lerp(new THREE.Color('#7f9cc9'), cool * .8); sun.intensity = lerp(1.7, .9, cool) + morning * .4;
