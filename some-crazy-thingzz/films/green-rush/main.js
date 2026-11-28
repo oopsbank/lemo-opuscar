@@ -222,7 +222,7 @@ const SHOTS = [
     set(u, tc) { gus.visible = true; gus.pos.copy(GUS0);
       gus.pose = { lh: [-44, -92], rh: [40, -96], bendL: 12, bendR: -14, brows: 'shock', mouth: 'o', open: .9, look: [.4, .7], turn: .1, lean: -.07 * Math.exp(-u * 5) * Math.cos(u * 18), sq: 1 + .08 * Math.exp(-u * 5) * Math.cos(u * 30), stache: [0, -2 - 3 * Math.exp(-u * 4), 0], ...(talk('gus', tc) ?? {}) };
       heldTube(GTUBE); GTUBE.group.position.add(shake(tc * 2, .006 * Math.exp(-u * 2) + .002)); } },
-  { t0: 1.6, t1: 3.75, name: 'post', loc: 'M',
+  { t0: 1.6, t1: 3.7, name: 'post', loc: 'M',
     cam: u => { const w = 1 - eo(u / .2); return { pos: LV(V(.34, 1.38, 1.9), V(.36, 1.37, 1.7), ss(u / 2.1)).add(V(w * -.8, 0, 0)), look: V(.22 + w * -.9, 1.28, -.6), fov: 40, focus: .47, aper: 2.2 }; },   // focus on the phone (the post must read)
     set(u, tc) { teen.visible = true; teen.pos.copy(TEEN0);
       teen.pose = { lh: [-30, -88], rh: [lerp(28, 36, ss(u / .3)), -110], bendL: 10, bendR: -16, brows: 'up', mouth: 'grin', open: .4, look: [-.3, .2], turn: -.1, bob: Math.sin(u * 14) * 1.5, ...(talk('teen', tc) ?? {}) };
@@ -230,7 +230,7 @@ const SHOTS = [
       phone.draw({ heart: (u > .5 && u < .9) ? (u - .5) / .4 : (u > 1.2 && u < 1.6) ? (u - 1.2) / .4 : 0, likes: u > 1.2 ? '99K' : '98K' });
       gym.visible = true; gym.pos.copy(V(-.15, 0, -2.5)); gym.pose = { lh: [-40, -80], rh: [40, -80], brows: 'neutral', mouth: 'flat', look: [.4, 0] };
       mom.visible = true; mom.pos.copy(V(.1, 0, -3.2)); mom.pose = { lh: [-24, -80], rh: [24, -80], brows: 'neutral', mouth: 'smile', look: [-.3, 0] }; } },
-  { t0: 3.75, t1: 5.35, name: 'alarm', loc: 'M',   // chest-height camera (pitch under 8°), the crowd soft behind
+  { t0: 3.7, t1: 5.35, name: 'alarm', loc: 'M',   // chest-height camera (pitch under 8°), the crowd soft behind
     cam: u => ({ pos: LV(V(.38, 1.62, 3.4), V(.4, 1.62, 3.7), ss(u / 1.6)), look: V(-.12, 1.82, -.5), fov: 48, focus: 3.25, aper: 12 }),
     set(u, tc) { placeCart(cart2, V(-.38, 0, .25), 0); gus.visible = true; gus.pos.copy(V(-.38, .52, .2));
       gus.pose = { armsFront: true, lh: [-24, -128], rh: [24, -128], bendL: 26, bendR: -26, brows: 'shock', mouth: 'o', open: 1, look: [.3, -.2], lean: -.05, ...(talk('gus', tc) ?? {}) };
@@ -545,7 +545,7 @@ function render(t) {
 const EV = [
   { t: 0, type: 'clang' }, { t: .02, type: 'eep' },
   { t: 1.55, type: 'whoosh' }, { t: 2.1, type: 'pop' },
-  { t: 3.75, type: 'scratch' },
+  { t: 3.7, type: 'scratch' },
   { t: 5.36, type: 'rip' }, { t: 5.96, type: 'rip' },
   { t: 7.85, type: 'whoosh' }, { t: 8.1, type: 'boing' },
   { t: 9.45, type: 'flicker' },
