@@ -37,7 +37,7 @@ export function buildFactory(scene) {
   // the sign
   { const c = cvs(1024, 440), g = c.getContext('2d'); g.fillStyle = '#2f7fd8'; g.fillRect(0, 0, 1024, 440); g.strokeStyle = '#ffffff'; g.lineWidth = 14; g.strokeRect(16, 16, 992, 408);
     g.fillStyle = '#ffffff'; g.font = '800 150px Baloo2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TOOTHPASTE', 512, 140); g.fillText('FACTORY', 512, 310);
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .64), new THREE.MeshStandardMaterial({ map: ctex(c), roughness: .5 })); s.position.set(-.45, 2.55, -2.57); root.add(s); F.signW = W(-.45, 2.55, -2.57); }
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .64), new THREE.MeshStandardMaterial({ map: ctex(c), roughness: .5 })); s.position.set(-.45, 2.95, -2.57); root.add(s); F.signW = W(-.45, 2.95, -2.57); }   // y 2.95: above the hopper and tank, readable in the factory wide
   // the channel logo plate on the wall (small)
   { const c = cvs(256, 256), g = c.getContext('2d'); g.fillStyle = '#d8342a'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 46px Baloo2'; g.textAlign = 'center'; g.fillText('SOME', 128, 92); g.fillText('CRAZY', 128, 142); g.fillText('THINGZZ', 128, 192);
     const s = new THREE.Mesh(new THREE.CircleGeometry(.28, 40), new THREE.MeshStandardMaterial({ map: ctex(c), roughness: .5 })); s.position.set(2.3, 2.1, -2.56); root.add(s); }
@@ -90,7 +90,7 @@ export function buildFactory(scene) {
   const tray = rbox(.6, .1, .45, .02, M('#3d8fe0', .5)); add(tray, F.TX + .45, .6, .1);
   const trayLeg = rbox(.5, .55, .35, .02, M('#2a2a2e', .7)); add(trayLeg, F.TX + .45, .275, .1);
   // the console with the big START button (worker side, x = −2.1)
-  const con = rbox(.5, 1.0, .4, .04, M('#e8e2d6', .5)); add(con, -1.15, .5, .95, .3);
+  const con = rbox(.5, 1.0, .4, .04, M('#5f6873', .45)); add(con, -1.15, .5, .95, .3);   // steel-grey control box (beige read as "the machine")
   F.btnM = M('#2fb84a', .35); F.btnM.emissive = new THREE.Color('#1a6a2a'); const btn = cyl(.14, .15, .08, F.btnM, 32); add(btn, -1.15, 1.03, .95); F.btn = btn;
   const btnRing = cyl(.18, .18, .025, M('#ffcc2a', .5), 32); add(btnRing, -1.15, 1.005, .95);
   // a red alarm beacon on the machine
