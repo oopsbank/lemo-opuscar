@@ -29,5 +29,5 @@ node "$LIB/some-crazy-thingzz/tools/render_chunks.mjs" "$D" --fps 24 --workers $
 echo "== 5. mux and master (−14 LUFS)"
 sh core/render/mux.sh "$OUT/video24.mp4" "$OUT/mix.wav" "$OUT/green-rush.mp4" 24 0 || sh "$D/master6.sh" "$OUT/video24.mp4" "$OUT/mix.wav" "$OUT/green-rush.mp4"
 echo "== 6. cover (no captions; the headline and a MYTH? stamp)"
-node core/render/still.mjs "$D" 0.9 --size $SZ --q "ssaa=2&nocap&thumb" --prefix cover_ --out "$OUT"
+node core/render/still.mjs "$D" 0.4 --size $SZ --q "ssaa=2&nocap&thumb" --prefix cover_ --out "$OUT"
 echo "done: $OUT/green-rush.mp4"

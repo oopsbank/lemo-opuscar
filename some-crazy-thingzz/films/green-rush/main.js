@@ -242,8 +242,9 @@ const SHOTS = [
     set(u, tc) { mom.visible = true; mom.pos.copy(V(.2, 0, -1.25));
       mom.pose = { lh: [-30, -112], rh: [36, -100], bendR: -16, brows: 'angry', mouth: 'teeth', look: [.7, .3], turn: .15 };   // mouth shut: Gus's caption is still up
       const hp = handWorld(mom, [36, -100], .2); orient(MTUBE, hp.clone().add(V(0, -.06, 0)), V(.08, 1, .05), V(0, 0, 1), 1.7);
-      BOXH.forEach((b, n) => { const kk = eo(seg(u, .02, .3)); b.visible = u < .45; b.material = BOXMAT[1]; b.position.copy(hp).add(V(kk * (n ? .32 : .12), .1 + kk * (n ? .12 : .32) - u * u * .4, .03)); b.rotation.set(kk * 2, 0, (n ? 1 : .4) * kk * 1.4); });
-      CONF.forEach((m, n) => { const a = n / CONF.length * 6.28, r = .05 + u * (.3 + hash(n) * .3); m.visible = u < .55; m.position.copy(hp).add(V(Math.cos(a) * r, .1 + Math.sin(a) * r * .8 - u * u * .4, .05)); m.rotation.set(u * 9 + n, u * 7, n); }); } },
+      const bc = handWorld(mom, [0, -100], .32);   // the box, torn in front of her chest: halves fly apart and fall
+      BOXH.forEach((b, n) => { const kk = eo(seg(u, 0, .3)), sd = n ? 1 : -1; b.visible = true; b.material = BOXMAT[1]; b.scale.setScalar(1.5); b.position.copy(bc).add(V(sd * (.035 + .26 * kk), .03 + .16 * kk - 1.1 * u * u, .04 * kk)); b.rotation.set(kk * 1.2, 0, -sd * kk * 1.9); });
+      CONF.forEach((m, n) => { const a = n / CONF.length * 6.28, r = .05 + u * (.3 + hash(n) * .3); m.visible = u < .55; m.position.copy(bc).add(V(Math.cos(a) * r, .1 + Math.sin(a) * r * .8 - u * u * .4, .05)); m.rotation.set(u * 9 + n, u * 7, n); }); } },
   { t0: 5.95, t1: 8.25, name: 'gym', loc: 'M',
     cam: u => { const z = eo(seg(u, .55, .7)); return { pos: LV(V(-.02, 1.5, 1.2), V(-.04, 1.52, .75), z), look: V(-.06, 1.36, -1.4), fov: 42, focus: 2.4, aper: 8 }; },
     set(u, tc) { gym.visible = true; gym.pos.copy(GYM0);
@@ -253,7 +254,7 @@ const SHOTS = [
       const hp = handWorld(gym, hold, .22);
       if (thr < .05) orient(YTUBE, hp.clone().add(V(0, -.07, 0)), V(-.15, 1, .1), V(0, 0, 1), 1.8);
       else { const k = u - 1.95; YTUBE.group.visible = true; YTUBE.group.scale.setScalar(1.4); YTUBE.group.position.copy(hp).add(V(.6 * k, 2.2 * k - 6 * k * k, .3 * k)); YTUBE.group.position.y = Math.max(.03, YTUBE.group.position.y); YTUBE.group.rotation.set(k * 14, k * 9, 0); }
-      BOXH.forEach((b, n) => { const kk = eo(seg(u, .02, .3)); b.visible = u < .45; b.material = BOXMAT[0]; b.position.copy(hp).add(V(kk * (n ? .32 : .12), .1 + kk * (n ? .12 : .32) - u * u * .4, .03)); b.rotation.set(kk * 2, 0, (n ? 1 : .4) * kk * 1.4); });
+      BOXH.forEach((b, n) => { const kk = eo(seg(u, 0, .3)), sd = n ? 1 : -1; b.visible = u < .6; b.material = BOXMAT[0]; b.scale.setScalar(1.5); b.position.copy(hp).add(V(sd * (.04 + .3 * kk), .1 + .16 * kk - 1.1 * u * u, .05 * kk)); b.rotation.set(kk * 1.2, 0, -sd * kk * 1.9); });   // halves fly apart left/right
       teen.visible = true; teen.pos.copy(V(.3, 0, -2.4)); teen.pose = { lh: [-30, -88], rh: [30, -110], brows: 'up', mouth: 'grin', open: .3, look: [-.6, 0] }; } },
   { t0: 8.25, t1: 10.75, name: 'last', loc: 'M',
     cam: u => u < 1.2 ? { pos: LV(V(.4, 1.36, 1.5), V(.4, 1.36, 1.3), ss(u / 1.2)), look: V(.3, 1.28, -.6), fov: 40, focus: 2.0, aper: 8 }
@@ -400,7 +401,7 @@ function reset(t, S) {
   HERO.setSeal(1, 0); GTUBE.setSeal(1, 0, 0); NTUBE.setSeal(1);
   for (const f of Object.values(FISTS)) f.mesh.visible = false;
   phone.group.visible = false; shaker.visible = false; cart.visible = cart2.visible = scooter.visible = false;
-  CREAM.forEach(m => { m.visible = false; m.scale.setScalar(1); }); CONF.forEach(m => m.visible = false); BOXH.forEach(b => b.visible = false);
+  CREAM.forEach(m => { m.visible = false; m.scale.setScalar(1); }); CONF.forEach(m => m.visible = false); BOXH.forEach(b => { b.visible = false; b.scale.setScalar(1); });
   MK.setBay(t < 9.45); MK.lastSign.visible = false; MK.cartons[0].position.set(-.2, .14, 3.6);
   const m = S.loc === 'M'; MK.setVisible(m); FX.setVisible(!m); FX.hideTubes();
   stationRig(t, null); FX.alarmM.color.set('#5a1010'); FX.alarmLight.intensity = 0; FX.btn.position.y = 1.03; FX.beltTex.offset.x = 0;
@@ -520,7 +521,7 @@ function render(t) {
   if (N === 'hug') ring(GTUBE.squareWorld(), t, 41.35, 48, '#ffd84a');
   if (N === 'wink') pow('✓', W * .76, H * .3, t, 43.45, .6, '#7be07b', 0, 130);
   if (N === 'loop') { if (t > 45.6) whiteout(1); }
-  if (QS.has('thumb')) { headline(.5, [['BLACK SQUARE', -62, '#ffffff'], ['= CHEMICALS?', 62, '#ffd84a']]); stamp(1, 0, H * .47, 'MYTH?'); }
+  if (QS.has('thumb')) { headline(.5, [['BLACK SQUARE', -62, '#ffffff'], ['= CHEMICALS?', 62, '#ffd84a']]); stamp(1, 0, H * .86, 'MYTH?'); }   // below the tube: the face and the ringed square stay clear
   if (!QS.has('nocap')) { const caps = STORY.caps.filter(c => c.t0 >= 3.3); drawCaps(og, caps, t, W, H); }
 }
 // sound events (the score carries the music cues; mix.py synthesises these). At most two under any line.
