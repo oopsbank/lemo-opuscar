@@ -1,0 +1,244 @@
+{
+ "dur": 45.7,
+ "caps": [
+  {
+   "t0": 0.12,
+   "text": "Black square on my toothpaste?!",
+   "hot": true,
+   "who": "gus",
+   "t1": 1.62
+  },
+  {
+   "t0": 1.62,
+   "text": "Green: natural. Black: chemicals!",
+   "hot": true,
+   "who": "teen",
+   "t1": 3.78
+  },
+  {
+   "t0": 3.78,
+   "text": "Everybody! Check your squares!",
+   "hot": true,
+   "who": "gus",
+   "t1": 5.636
+  },
+  {
+   "t0": 6.55,
+   "text": "Black?! Get it away!",
+   "hot": true,
+   "who": "gym",
+   "t1": 8.198
+  },
+  {
+   "t0": 8.3,
+   "text": "Green only! Green is safe!",
+   "hot": true,
+   "who": "teen",
+   "t1": 10.523
+  },
+  {
+   "t0": 12.25,
+   "text": "I saw it first!",
+   "hot": true,
+   "who": "mom",
+   "t1": 13.885
+  },
+  {
+   "t0": 15.3,
+   "text": "Actually.",
+   "hot": true,
+   "who": "nana",
+   "t1": 16.661
+  },
+  {
+   "t0": 16.7,
+   "text": "That square isn't for you.",
+   "hot": true,
+   "who": "nana",
+   "t1": 18.668
+  },
+  {
+   "t0": 18.75,
+   "text": "It's for this machine.",
+   "hot": true,
+   "who": "nana",
+   "t1": 20.553
+  },
+  {
+   "t0": 20.6,
+   "text": "This is the machine's eye.",
+   "hot": true,
+   "who": "nana",
+   "t1": 22.618
+  },
+  {
+   "t0": 23.95,
+   "text": "It looks for the square.",
+   "hot": true,
+   "who": "nana",
+   "t1": 25.918
+  },
+  {
+   "t0": 25.95,
+   "text": "Close it. Cut it.",
+   "hot": true,
+   "who": "nana",
+   "t1": 27.685
+  },
+  {
+   "t0": 27.85,
+   "text": "What if there's no square?",
+   "who": "gus",
+   "t1": 29.818
+  },
+  {
+   "t0": 30.3,
+   "text": "No square? A crooked mess!",
+   "hot": true,
+   "who": "nana",
+   "t1": 32.467
+  },
+  {
+   "t0": 32.5,
+   "text": "Any color that stands out.",
+   "hot": true,
+   "who": "nana",
+   "t1": 34.695
+  },
+  {
+   "t0": 34.75,
+   "text": "It tells the machine",
+   "who": "nana",
+   "t1": 36.506
+  },
+  {
+   "t0": 36.55,
+   "text": "where to cut,",
+   "hot": true,
+   "who": "nana",
+   "t1": 37.881
+  },
+  {
+   "t0": 37.9,
+   "text": "not what's inside.",
+   "hot": true,
+   "who": "nana",
+   "t1": 39.901
+  },
+  {
+   "t0": 40.8,
+   "text": "So my black one's fine?",
+   "who": "gus",
+   "t1": 42.768
+  },
+  {
+   "t0": 42.95,
+   "text": "Totally fine.",
+   "hot": true,
+   "who": "nana",
+   "t1": 44.525
+  }
+ ],
+ "lines": [
+  {
+   "t0": 0.12,
+   "t1": 2.088,
+   "text": "Black square on my toothpaste?!"
+  },
+  {
+   "t0": 1.62,
+   "t1": 4.055,
+   "text": "Green: natural. Black: chemicals!"
+  },
+  {
+   "t0": 3.78,
+   "t1": 5.636,
+   "text": "Everybody! Check your squares!"
+  },
+  {
+   "t0": 6.55,
+   "t1": 8.198,
+   "text": "Black?! Get it away!"
+  },
+  {
+   "t0": 8.3,
+   "t1": 10.523,
+   "text": "Green only! Green is safe!"
+  },
+  {
+   "t0": 12.25,
+   "t1": 13.885,
+   "text": "I saw it first!"
+  },
+  {
+   "t0": 15.3,
+   "t1": 16.661,
+   "text": "Actually."
+  },
+  {
+   "t0": 16.7,
+   "t1": 18.668,
+   "text": "That square isn't for you."
+  },
+  {
+   "t0": 18.75,
+   "t1": 20.553,
+   "text": "It's for this machine."
+  },
+  {
+   "t0": 20.6,
+   "t1": 22.618,
+   "text": "This is the machine's eye."
+  },
+  {
+   "t0": 23.95,
+   "t1": 25.918,
+   "text": "It looks for the square."
+  },
+  {
+   "t0": 25.95,
+   "t1": 27.685,
+   "text": "Close it. Cut it."
+  },
+  {
+   "t0": 27.85,
+   "t1": 29.818,
+   "text": "What if there's no square?"
+  },
+  {
+   "t0": 30.3,
+   "t1": 32.467,
+   "text": "No square? A crooked mess!"
+  },
+  {
+   "t0": 32.5,
+   "t1": 34.695,
+   "text": "Any color that stands out."
+  },
+  {
+   "t0": 34.75,
+   "t1": 36.506,
+   "text": "It tells the machine"
+  },
+  {
+   "t0": 36.55,
+   "t1": 37.881,
+   "text": "where to cut,"
+  },
+  {
+   "t0": 37.9,
+   "t1": 39.901,
+   "text": "not what's inside."
+  },
+  {
+   "t0": 40.8,
+   "t1": 42.768,
+   "text": "So my black one's fine?"
+  },
+  {
+   "t0": 42.95,
+   "t1": 44.525,
+   "text": "Totally fine."
+  }
+ ]
+}

@@ -1,0 +1,276 @@
+[
+ {
+  "id": "g0",
+  "at": 0.12,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.05,
+  "text": "Black square on my toothpaste?!",
+  "groups": [
+   5
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "t1",
+  "at": 1.62,
+  "who": "teen",
+  "voice": "af_nova",
+  "speed": 1.05,
+  "text": "Green: natural. Black: chemicals!",
+  "groups": [
+   4
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "g2",
+  "at": 3.78,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "Everybody! Check your squares!",
+  "groups": [
+   4
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "y1",
+  "at": 6.55,
+  "who": "gym",
+  "voice": "am_onyx",
+  "speed": 1.0,
+  "text": "Black?! Get it away!",
+  "groups": [
+   4
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "t2",
+  "at": 8.3,
+  "who": "teen",
+  "voice": "af_nova",
+  "speed": 1.0,
+  "text": "Green only! Green is safe!",
+  "groups": [
+   5
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "m2",
+  "at": 12.25,
+  "who": "mom",
+  "voice": "af_sarah",
+  "speed": 1.0,
+  "text": "I saw it first!",
+  "groups": [
+   4
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "n1",
+  "at": 15.3,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "Actually.",
+  "groups": [
+   1
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "n2",
+  "at": 16.7,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "That square isn't for you.",
+  "groups": [
+   5
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "n3",
+  "at": 18.75,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "It's for this machine.",
+  "groups": [
+   4
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "n4",
+  "at": 20.6,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "This is the machine's eye.",
+  "groups": [
+   5
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "n5",
+  "at": 23.95,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "It looks for the square.",
+  "groups": [
+   5
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "n6",
+  "at": 25.95,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "Close it. Cut it.",
+  "groups": [
+   4
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "g5",
+  "at": 27.85,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "What if there's no square?",
+  "groups": [
+   5
+  ],
+  "hot": []
+ },
+ {
+  "id": "n7",
+  "at": 30.3,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "No square? A crooked mess!",
+  "groups": [
+   5
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "n8",
+  "at": 32.5,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "Any color that stands out.",
+  "groups": [
+   5
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "n9a",
+  "at": 34.75,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.85,
+  "text": "It tells the machine",
+  "groups": [
+   4
+  ],
+  "hot": []
+ },
+ {
+  "id": "n9b",
+  "at": 36.55,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.85,
+  "text": "where to cut,",
+  "groups": [
+   3
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "n9c",
+  "at": 37.9,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.85,
+  "text": "not what's inside.",
+  "groups": [
+   3
+  ],
+  "hot": [
+   0
+  ]
+ },
+ {
+  "id": "g7",
+  "at": 40.8,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "So my black one's fine?",
+  "groups": [
+   5
+  ],
+  "hot": []
+ },
+ {
+  "id": "n10",
+  "at": 42.95,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "Totally fine.",
+  "groups": [
+   2
+  ],
+  "hot": [
+   0
+  ]
+ }
+]
