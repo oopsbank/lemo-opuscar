@@ -73,7 +73,7 @@ function sunlit(p, dir) { ray.set(p, dir); ray.far = 20; ray.camera = camera; co
 const LV = (a, b, u) => a.clone().lerp(b, u);
 
 // —— props ——
-const HERO = makeTube({ body: '#ffffff', stripe: '#1f5fd8', accent: '#e8312a', square: '#2fb84a', cap: '#1f5fd8' }); scene.add(HERO.group);   // the last green one
+const HERO = makeTube({ body: '#ffffff', stripe: '#1f5fd8', accent: '#e8312a', square: '#0fc436', cap: '#1f5fd8' }); scene.add(HERO.group);   // the last green one
 const GTUBE = makeTube({ body: '#ffffff', stripe: '#1f5fd8', accent: '#e8312a', square: '#0c0c0e', cap: '#1f5fd8' }); scene.add(GTUBE.group);                   // Gus's (black square)
 const NTUBE = makeTube({ body: '#ffffff', stripe: '#7d5aa8', accent: '#2fb8a8', square: '#0c0c0e', cap: '#7d5aa8' }); scene.add(NTUBE.group);  // Nana's (black square)
 const YTUBE = makeTube({ body: '#ffffff', stripe: '#d8342a', accent: '#1f5fd8', square: '#0c0c0e', cap: '#d8342a' }); scene.add(YTUBE.group);                   // the gym guy's (black)
@@ -144,13 +144,14 @@ function jobState(j, t) {
   if (t < T1) x = lerp(-2.4, NX, ss((t - a) / tIn));
   else if (t < T2) { x = NX; stage = 'fill'; k = (t - T1) / tFill; }
   else if (t < T3) x = lerp(NX, XS, ss((t - T2) / tMove));
+  if (j.fillSpin != null && t < T3) spin = t < T2 ? j.fillSpin : lerp(j.fillSpin, Math.PI * .9, ss((t - T2) / tMove));   // the print shows while it is filled
   else if (t < T4) { x = XS; stage = 'station'; k = (t - T3) / D;
-    spin = j.chaos ? (t - T3) * 30 : lerp(Math.PI * .9, 0, ss((t - T3) / Math.max(.1, beep - .1 - T3)));
+    spin = j.chaos ? (Math.min(t, clampT) - T3) * 30 : lerp(Math.PI * .9, 0, ss((t - T3) / Math.max(.1, beep - .1 - T3)));
     seal = j.chaos ? 0 : ss(seg(t, clampT, clampT + .2)); }
   else if (t < T5) { x = lerp(XS, FX.TX, ss((t - T4) / (T5 - T4))); seal = 1; spin = 0; stage = 'out'; }
   else if (t < T6) { const u = (t - T5) / (T6 - T5); x = lerp(FX.TX, FX.TX + .3 + (j.slot ?? 0) * .07, u); y = lerp(FX.BY + .026, .66, u) + Math.sin(Math.PI * u) * .15; seal = 1; spin = 0; stage = 'hop'; z = .1; }
   else { x = FX.TX + .3 + (j.slot ?? 0) * .07; y = .66; seal = 1; spin = 0; stage = 'tray'; z = .1 + ((j.slot ?? 0) % 2) * .06; }
-  if (j.chaos && stage !== 'in' && stage !== 'fill' && t > T3) { spin = stage === 'station' ? (t - T3) * 30 : 0; }
+  if (j.chaos && stage !== 'in' && stage !== 'fill' && t > T3) { spin = stage === 'station' ? (Math.min(t, clampT) - T3) * 30 : 0; }   // spins while the eye searches, stops when clamped
   if (j.front && !j.chaos) spin = 0;
   return { x, y, z, spin, seal, stage, k, T1, T2, T3, T4, D, beep, clamp: clampT, cut: cutT };
 }
@@ -198,7 +199,8 @@ const camDir = (x, y, z) => new THREE.Vector3(x, y, z).applyQuaternion(camera.qu
 const hookCam = { pos: V(.02, 1.4, 3.3), look: V(-.04, 1.3, .2), fov: 40, focus: 2.2, aper: 1.2 };
 // the hero tube held side-on in front of Gus: cap at the far end, tail toward the lens, its square facing us
 function heldTube(T, s = 1.2) { const a = camDir(.6, -.15, .78), f = camDir(0, 0, 1), tail = camRel(.05, -.085, -.5); orient(T, tail.clone().addScaledVector(a, -T.L * s), a, f, s); }
-const HERO_JOB = { t0: 22.15, tIn: .5, tFill: 1.2, tMove: .4, dwell: 2.75, beep: 24.95, clamp: 26.0, cut: 26.53, body: '#ffffff', stripe: '#1f5fd8', sq: '#0c0c0e', slot: 0 };
+const HERO_JOB = { t0: 22.15, tIn: .5, tFill: 1.2, tMove: .4, fillSpin: .5, dwell: 3.6, beep: 24.95, clamp: 26.0, cut: 26.53, body: '#ffffff', stripe: '#1f5fd8', sq: '#0c0c0e', slot: 0 };
+const ALARM = u => Math.max(Math.sin(Math.PI * seg(u, .72, .9)), Math.sin(Math.PI * seg(u, .95, 1.13)));   // the chaos alarm: two short pulses
 const CHAOS_JOB = { t0: 28.65, tIn: .3, tFill: .3, tMove: .3, dwell: 2.6, clamp: 30.1, chaos: true, body: '#f6f4ee', stripe: '#2f7fd8', sq: null };
 const TRAY = [['#f6f4ee', '#2f7fd8', '#111114'], ['#cfe8ff', '#1f4fd8', '#173a8a'], ['#d8342a', '#ffffff', '#2fb84a'], ['#ffd84a', '#d8342a', '#d8231a'], ['#f6f4ee', '#7d5aa8', '#7d5aa8']];
 const QUEUE = [TRAY[2], TRAY[3], TRAY[4], ['#ffffff', '#1f5fd8', '#0c0c0e'], TRAY[1], ['#e8f8e0', '#2fb84a', '#d8231a']], QT0 = 32.1, QSTEP = .5, QGAP = .14;   // the 4th (beeps at ~33.95, last in the shot) looks like Gus's: black on white
@@ -221,10 +223,10 @@ const SHOTS = [
       gus.pose = { lh: [-44, -92], rh: [40, -96], bendL: 12, bendR: -14, brows: 'shock', mouth: 'o', open: .9, look: [.4, .7], turn: .1, lean: -.07 * Math.exp(-u * 5) * Math.cos(u * 18), sq: 1 + .08 * Math.exp(-u * 5) * Math.cos(u * 30), stache: [0, -2 - 3 * Math.exp(-u * 4), 0], ...(talk('gus', tc) ?? {}) };
       heldTube(GTUBE); GTUBE.group.position.add(shake(tc * 2, .006 * Math.exp(-u * 2) + .002)); } },
   { t0: 1.6, t1: 3.75, name: 'post', loc: 'M',
-    cam: u => { const w = 1 - eo(u / .2); return { pos: LV(V(.42, 1.38, 1.9), V(.44, 1.37, 1.7), ss(u / 2.1)).add(V(w * -.8, 0, 0)), look: V(.3 + w * -.9, 1.28, -.6), fov: 40, focus: 2.4, aper: 8 }; },
+    cam: u => { const w = 1 - eo(u / .2); return { pos: LV(V(.34, 1.38, 1.9), V(.36, 1.37, 1.7), ss(u / 2.1)).add(V(w * -.8, 0, 0)), look: V(.22 + w * -.9, 1.28, -.6), fov: 40, focus: .47, aper: 2.2 }; },   // focus on the phone (the post must read)
     set(u, tc) { teen.visible = true; teen.pos.copy(TEEN0);
       teen.pose = { lh: [-30, -88], rh: [lerp(28, 36, ss(u / .3)), -110], bendL: 10, bendR: -16, brows: 'up', mouth: 'grin', open: .4, look: [-.3, .2], turn: -.1, bob: Math.sin(u * 14) * 1.5, ...(talk('teen', tc) ?? {}) };
-      const ph = camRel(-.045, -.03, -.55); phone.group.position.copy(ph).add(V(Math.sin(u * 14) * .004, 0, 0)); phone.group.lookAt(camera.position.clone().add(V(-.15, 0, 0))); phone.group.rotateZ(.08); phone.group.visible = true;
+      const ph = camRel(-.047, -.036, -.45); phone.group.position.copy(ph).add(V(Math.sin(u * 14) * .004, 0, 0)); phone.group.lookAt(camera.position.clone().add(V(-.15, 0, 0))); phone.group.rotateZ(.08); phone.group.visible = true;   // closer than before: the post's words read at phone size
       phone.draw({ heart: (u > .5 && u < .9) ? (u - .5) / .4 : (u > 1.2 && u < 1.6) ? (u - 1.2) / .4 : 0, likes: u > 1.2 ? '99K' : '98K' });
       gym.visible = true; gym.pos.copy(V(-.15, 0, -2.5)); gym.pose = { lh: [-40, -80], rh: [40, -80], brows: 'neutral', mouth: 'flat', look: [.4, 0] };
       mom.visible = true; mom.pos.copy(V(.1, 0, -3.2)); mom.pose = { lh: [-24, -80], rh: [24, -80], brows: 'neutral', mouth: 'smile', look: [-.3, 0] }; } },
@@ -241,32 +243,35 @@ const SHOTS = [
     cam: u => ({ pos: LV(V(.36, 1.28, 1.15), V(.36, 1.28, 1.0), eo(u / .15)), look: V(.38, 1.18, -1.25), fov: 40, focus: 2.2, aper: 7 }),
     set(u, tc) { mom.visible = true; mom.pos.copy(V(.2, 0, -1.25));
       mom.pose = { lh: [-30, -112], rh: [36, -100], bendR: -16, brows: 'angry', mouth: 'teeth', look: [.7, .3], turn: .15 };   // mouth shut: Gus's caption is still up
-      const hp = handWorld(mom, [36, -100], .2); orient(MTUBE, hp.clone().add(V(0, -.06, 0)), V(.08, 1, .05), V(0, 0, 1), 1.7);
+      const hp = handWorld(mom, [36, -100], .2), show = ss(seg(u, .22, .36)), lensM = camRel(.0, -.12, -.45);   // the insert ends on her tube: the red square to camera
+      orient(MTUBE, hp.clone().add(V(0, -.06, 0)).lerp(lensM, show), V(.08, 1, .05).lerp(camDir(0, 1, 0), show), V(0, 0, 1).lerp(camDir(0, 0, 1), show), lerp(1.7, 1.1, show));
       const bc = handWorld(mom, [0, -100], .32);   // the box, torn in front of her chest: halves fly apart and fall
       BOXH.forEach((b, n) => { const kk = eo(seg(u, 0, .3)), sd = n ? 1 : -1; b.visible = true; b.material = BOXMAT[1]; b.scale.setScalar(1.5); b.position.copy(bc).add(V(sd * (.035 + .26 * kk), .03 + .16 * kk - 1.1 * u * u, .04 * kk)); b.rotation.set(kk * 1.2, 0, -sd * kk * 1.9); });
       CONF.forEach((m, n) => { const a = n / CONF.length * 6.28, r = .05 + u * (.3 + hash(n) * .3); m.visible = u < .55; m.position.copy(bc).add(V(Math.cos(a) * r, .1 + Math.sin(a) * r * .8 - u * u * .4, .05)); m.rotation.set(u * 9 + n, u * 7, n); }); } },
   { t0: 5.95, t1: 8.25, name: 'gym', loc: 'M',
-    cam: u => { const z = eo(seg(u, .55, .7)); return { pos: LV(V(-.02, 1.5, 1.2), V(-.04, 1.52, .75), z), look: V(-.06, 1.36, -1.4), fov: 42, focus: 2.4, aper: 8 }; },
+    cam: u => { const z = eo(seg(u, .55, .7)), n = ss(seg(u, .45, .62)); return { pos: LV(V(-.02, 1.5, 1.2), V(-.04, 1.52, .75), z), look: V(-.06, 1.36, -1.4), fov: 42, focus: lerp(2.4, .62, n), aper: lerp(8, 3, n) }; },   // focus moves to the tube at the lens
     set(u, tc) { gym.visible = true; gym.pos.copy(GYM0);
       const thr = ss(seg(u, 1.9, 2.1)), hold = [26, -100];   // the tube at chest height, square beside his face (stays in frame after the push-in)
       gym.pose = { lh: [-46, -100], bendL: 14, rh: thr < .5 ? hold : [lerp(40, 70, thr), lerp(-140, -175, thr)], bendR: -18, brows: u > .5 ? 'shock' : 'up', mouth: u > .5 ? 'o' : 'flat', open: 1, look: u < .5 ? [.4, .3] : [.3, .2], sq: u > .6 ? 1.05 : 1, ...(talk('gym', tc) ?? {}) };
       shaker.visible = true; shaker.position.copy(handWorld(gym, [-46, -100], .08)).add(V(0, .06, 0));
       const hp = handWorld(gym, hold, .22);
-      if (thr < .05) orient(YTUBE, hp.clone().add(V(0, -.07, 0)), V(-.15, 1, .1), V(0, 0, 1), 1.8);
-      else { const k = u - 1.95; YTUBE.group.visible = true; YTUBE.group.scale.setScalar(1.4); YTUBE.group.position.copy(hp).add(V(.6 * k, 2.2 * k - 6 * k * k, .3 * k)); YTUBE.group.position.y = Math.max(.03, YTUBE.group.position.y); YTUBE.group.rotation.set(k * 14, k * 9, 0); }
+      const near = ss(seg(u, .45, .62)), lens = camRel(.05, -.115, -.5), at = hp.clone().add(V(0, -.07, 0)).lerp(lens, near);   // on "Black" the tube comes to the lens
+      if (thr < .05) orient(YTUBE, at, V(-.15, 1, .1).lerp(camDir(0, 1, 0), near), V(0, 0, 1).lerp(camDir(0, 0, 1), near), lerp(1.8, 1.38, near));
+      else { const k = u - 1.95; YTUBE.group.visible = true; YTUBE.group.scale.setScalar(1.38); YTUBE.group.position.copy(lens).add(V(.6 * k, 2.2 * k - 6 * k * k, .3 * k)); YTUBE.group.position.y = Math.max(.03, YTUBE.group.position.y); YTUBE.group.rotation.set(k * 14, k * 9, 0); }
       BOXH.forEach((b, n) => { const kk = eo(seg(u, 0, .3)), sd = n ? 1 : -1; b.visible = u < .6; b.material = BOXMAT[0]; b.scale.setScalar(1.5); b.position.copy(hp).add(V(sd * (.04 + .3 * kk), .1 + .16 * kk - 1.1 * u * u, .05 * kk)); b.rotation.set(kk * 1.2, 0, -sd * kk * 1.9); });   // halves fly apart left/right
       teen.visible = true; teen.pos.copy(V(.3, 0, -2.4)); teen.pose = { lh: [-30, -88], rh: [30, -110], brows: 'up', mouth: 'grin', open: .3, look: [-.6, 0] }; } },
-  { t0: 8.25, t1: 10.75, name: 'last', loc: 'M',
+  { t0: 8.25, t1: 10.75, name: 'last', loc: 'M',   // the push-in ends with the tube ≥ 50% of the frame height, clear and saturated (no haze)
     cam: u => u < 1.2 ? { pos: LV(V(.4, 1.36, 1.5), V(.4, 1.36, 1.3), ss(u / 1.2)), look: V(.3, 1.28, -.6), fov: 40, focus: 2.0, aper: 8 }
-      : { pos: LV(V(-.05, 1.46, -1.9), V(.2, 1.5, -2.58), ss((u - 1.2) / 1.0)), look: LV(V(.55, 1.36, -3.0), TUBE_SPOT.clone().add(V(-.02, -.02, 0)), ss((u - 1.2) / .8)), fov: 40, focus: lerp(1.3, .75, ss((u - 1.2) / 1.0)), aper: 6 },
-    set(u, tc) { MK.setBay(false); MK.lastSign.visible = true; MK.lastSign.rotation.z = Math.sin(u * 5) * .06 * Math.exp(-u * .6);
+      : { pos: LV(V(-.05, 1.46, -1.9), V(.4, 1.48, -2.71), ss((u - 1.2) / 1.1)), look: LV(V(.55, 1.36, -3.0), TUBE_SPOT.clone().add(V(0, .1, 0)), ss((u - 1.2) / .8)), fov: 40, focus: lerp(1.3, .5, ss((u - 1.2) / 1.1)), aper: 3 },
+    set(u, tc) { MK.setBay(false);
+      if (u >= 1.2) { MK.motes.visible = false; post.vig.uniforms.contrast.value = .42; post.vig.uniforms.sat.value = 1.3; MK.spot.intensity *= .3; MK.spotM.color.setScalar(1.0); }
       orient(HERO, TUBE_SPOT.clone().add(V(0, .026, 0)), V(0, 1, 0), V(-1, 0, .3));
       if (u < 1.2) { teen.visible = true; teen.pos.copy(TEEN0); const up = ss(u / .25);
         teen.pose = { lh: [-30, -88], rh: [lerp(30, 46, up), lerp(-110, -146, up)], bendR: -16, brows: 'up', mouth: 'grin', open: .4, look: [-.2, -.3], turn: -.1, ...(talk('teen', tc) ?? {}) };
         phone.group.visible = true; phone.group.position.copy(handWorld(teen, [lerp(30, 46, up), lerp(-110, -146, up)], .15)).add(V(0, .07, 0)); phone.group.lookAt(camera.position); phone.group.scale.setScalar(1.6); phone.draw({ heart: 0, likes: '99K' }); } } },
   { t0: 10.75, t1: 11.85, name: 'race', loc: 'M',
     cam: u => { const z = lerp(-.4, -1.9, u / 1.1); return { pos: V(-2.4, 1.05, z).add(shake(u, .01)), look: V(.7, .95, z), fov: 64, focus: 2.5, aper: 7, noLeft: true }; },
-    set(u, tc) { MK.setBay(false); MK.lastSign.visible = true; orient(HERO, TUBE_SPOT.clone().add(V(0, .026, 0)), V(0, 1, 0), V(-1, 0, .3));
+    set(u, tc) { MK.setBay(false); orient(HERO, TUBE_SPOT.clone().add(V(0, .026, 0)), V(0, 1, 0), V(-1, 0, .3));
       const zc = lerp(-.4, -1.9, u / 1.1), run = s => Math.sin(u * s);
       scooter.visible = true; scooter.position.copy(V(.1, 0, zc - .62)); scooter.rotation.y = Math.PI; grampsOnScooter(); gramps.pose = { lh: [-30, -92], rh: [30, -92], brows: 'angry', mouth: 'teeth', look: [-1, 0], turn: -.6, hatLift: 8 + run(20) * 3 };
       placeCart(cart, V(.12, 0, zc + .2), 0); kidInCart(cart); kid.pose = { lh: [-24, -150], rh: [24, -150], brows: 'up', mouth: 'grin', open: .6, look: [-.6, 0] };
@@ -275,7 +280,7 @@ const SHOTS = [
       gus.visible = true; gus.pos.copy(V(-.2, -.35, zc - .18)); gus.pose = { lh: [-50, -150], rh: [50, -150], brows: 'shock', mouth: 'o', open: .8, look: [-1, 0], turn: -.6, lean: -.25 }; } },
   { t0: 11.85, t1: 13.35, name: 'tug', loc: 'M',
     cam: u => u < .35 ? { pos: V(.12, 1.56, -2.72), look: V(.78, 1.5, -3.0), fov: 36, focus: .72, aper: 8 } : { pos: V(-2.35, 1.35, -3.0).add(V(0, 0, Math.sin(u * 9) * .03)), look: V(.3, 1.15, -3.0), fov: 50, focus: 2.7, aper: 8, noLeft: true },
-    set(u, tc) { MK.setBay(false); MK.lastSign.visible = true;
+    set(u, tc) { MK.setBay(false);
       const pull = u < .35 ? 0 : .3 + .25 * Math.abs(Math.sin((u - .35) * 7));
       if (u < .35) {   // three fists slam onto the tube
         orient(HERO, TUBE_SPOT.clone().add(V(0, .026, 0)), V(0, 1, 0), V(-1, 0, 0));
@@ -290,7 +295,7 @@ const SHOTS = [
       } } },
   { t0: 13.35, t1: 14.15, name: 'splat', loc: 'M',
     cam: u => ({ pos: V(-2.2, 1.3, -3.0).add(shake(u, .02 * Math.exp(-u * 6))), look: V(.3, 1.18, -3.0), fov: 50, focus: 2.5, aper: 8, noLeft: true }),
-    set(u, tc) { MK.setBay(false); MK.lastSign.visible = true; HERO.group.visible = false;
+    set(u, tc) { MK.setBay(false); HERO.group.visible = false;
       const k = clamp(u / .25);
       CREAM.forEach((m, i) => { const a = hash(i * 7) * 6.28, r = .1 + hash(i * 3) * .5; m.visible = true;
         m.position.set(lerp(.25, .25 + Math.cos(a) * .3, eo(k)), lerp(1.06, 1.06 + Math.sin(a) * r * .8, eo(k)) - (i % 3 === 0 ? u * .03 : 0), lerp(-3.0, -3.0 + (hash(i * 11) - .5) * 1.2, eo(k))); m.scale.setScalar(k > .2 ? 1 : .5); });
@@ -321,15 +326,14 @@ const SHOTS = [
       orient(NTUBE, camRel(-.12, -.15, -.65 + tap), V(1, .18, .3), V(-.15, 0, 1));
       FISTS.nana.mesh.visible = true; FISTS.nana.mesh.position.copy(NTUBE.group.position.clone().addScaledVector(NTUBE.group.up.clone().applyQuaternion(NTUBE.group.quaternion), .05).add(V(0, -.005, .02))); FISTS.nana.mesh.lookAt(camera.position); FISTS.nana.mesh.scale.setScalar(.38); } },
   // —— factory ——
-  { t0: 18.7, t1: 20.55, name: 'factory', loc: 'F',   // the machine on the right, Gus and Nana on the left; Nana points at it
-    cam: u => { const w = 1 - eo(u / .22); return { pos: LV(FW(-1.5, 1.6, 6.2), FW(-1.25, 1.6, 6.1), ss(u / 1.85)).add(V(w * -1.0, 0, 0)), look: FW(-1.15 - w * .9, 1.2, 0), fov: 48, focus: 4.8, aper: 8 }; },
-    set(u, tc) { FX.beltTex.offset.x = tc > 19.05 ? -(tc - 19.05) * .5 : 0;
-      nana.visible = true; nana.pos.copy(FW(-1.6, 0, 1.45)); nana.pose = { lh: [-24, -96], rh: [lerp(30, 66, ss(u / .4)), lerp(-96, -128, ss(u / .4))], bendR: -6, brows: 'up', mouth: 'smile', look: [.8, -.1], turn: .3, ...(talk('nana', tc) ?? {}) };
-      gus.visible = true; gus.pos.copy(FW(-2.05, 0, 1.85)); gus.pose = { lh: [-30, -80], rh: [30, -80], brows: 'up', mouth: 'flat', look: [.8, -.1], turn: .3, cream: .5 };
-      worker.visible = true; worker.pos.copy(FW(-.78, 0, 1.0)); const p = eo(seg(u, .25, .38)) * (1 - seg(u, .55, .75));   // right of the console: presses START with her left hand
-      worker.pose = { rh: [30, -80], lh: [lerp(-30, -44, p), lerp(-100, -94, p)], bendL: 12, brows: 'up', mouth: 'grin', look: [-.5, .5], turn: -.2 };
-      FX.btn.position.y = 1.03 - .02 * p;
-      runBelt(tc, [{ t0: 18.9, body: '#ffffff', stripe: '#1f5fd8', sq: '#0c0c0e', dwell: .8, fast: 1.4 }, { t0: 19.6, body: '#ffffff', stripe: '#d8342a', sq: '#0c0c0e', dwell: .8, fast: 1.4 }]); } },
+  // the machine is the subject (eye, belt, tubes, sharp, most of the frame); Nana and Gus stand behind the belt like operators, Nana points at the eye
+  { t0: 18.7, t1: 20.55, name: 'factory', loc: 'F',
+    cam: u => { const w = 1 - eo(u / .22); return { pos: LV(FW(.48, 1.45, 1.35), FW(.44, 1.45, 1.2), ss(u / 1.85)).add(V(w * -.8, 0, 0)), look: FW(-.25 - w * .7, 1.02, -.35), fov: 52, focus: 1.75, aper: 5 }; },
+    set(u, tc) { FX.beltTex.offset.x = -(tc * .5 % 1);
+      nana.visible = true; nana.pos.copy(FW(-.72, 0, -.95));
+      nana.pose = { lh: [-24, -96], rh: [lerp(30, 70, ss(u / .4)), lerp(-96, -132, ss(u / .4))], bendR: -6, brows: 'up', mouth: 'smile', look: [.8, -.1], turn: .3, ...(talk('nana', tc) ?? {}) };
+      gus.visible = true; gus.pos.copy(FW(-1.25, 0, -1.25)); gus.pose = { lh: [-30, -80], rh: [30, -80], brows: 'up', mouth: 'flat', look: [.8, -.1], turn: .3, cream: .5 };
+      runBelt(tc, [17.9, 18.5, 19.1, 19.7].map((t0, i) => ({ t0, body: '#ffffff', stripe: ['#1f5fd8', '#d8342a', '#2fb84a', '#7d5aa8'][i], sq: '#0c0c0e', dwell: .8, fast: 1.4 }))); } },
   { t0: 20.55, t1: 22.6, name: 'eye', loc: 'F',
     cam: u => ({ pos: LV(FW(.0, FX.BY + .45, .95), FW(.0, FX.BY + .45, .82), ss(u / 1.75)), look: FW(-.02, FX.BY + .31, -.19), fov: 36, focus: 1.05, aper: 7 }),   // the eye above the caption line
     set(u, tc) { FX.hideTubes(); const open = ss(seg(u, .1, .35)), wink = u > 1.3 && u < 1.5 ? 0 : 1;
@@ -338,10 +342,10 @@ const SHOTS = [
     cam: u => ({ pos: FW(FX.NX + .22, FX.BY + .44, .4).add(V(0, -.02 * ss(u / 1.3), -.03 * ss(u / 1.3))), look: FW(FX.NX, FX.BY + .15, 0), fov: 38, focus: .5, aper: 5 }),
     set(u, tc) { FX.beltTex.offset.x = 0; const cur = runBelt(tc, [HERO_JOB]); stationRig(tc, cur); } },
   { t0: 23.9, t1: 27.8, name: 'cycle', loc: 'F',   // find → BEEP (snap-zoom: the square ≥ 10% of the frame) → close → cut
-    cam: u => { const t = 23.9 + u, z = eo(seg(t, 24.93, 25.08)) * (1 - ss(seg(t, 26.85, 27.1)));
+    cam: u => { const t = 23.9 + u, z = eo(seg(t, 24.93, 25.08)), r = ss(seg(t, 26.62, 26.95));   // after the cut it stays on the finished tail
       const sq = FW(XS, FX.BY + .026 + .19 * .89, .02);
       const mPos = FW(.2, 1.17, .95), mLook = FW(.12, 1.08, -.08);
-      return { pos: LV(mPos, sq.clone().add(V(.03, .04, .42)), z), look: LV(mLook, sq.clone().add(V(0, .015, 0)), z), fov: 38, focus: lerp(1.0, .43, z), aper: 5 }; },
+      return { pos: LV(mPos, sq.clone().add(V(.03, .04 + .02 * r, .42 + .06 * r)), z), look: LV(mLook, sq.clone().add(V(0, .015 + .012 * r, 0)), z), fov: 38, focus: lerp(1.0, .43 + .06 * r, z), aper: 5 }; },
     set(u, tc) { FX.beltTex.offset.x = -(tc * .5 % 1);
       const cur = runBelt(tc, [HERO_JOB]); const st = stationRig(tc, cur); FX.eye.draw({ open: 1, look: st.look });
       gus.visible = true; gus.pos.copy(FW(.95, 0, -1.05)); gus.pose = { lh: [-30, -84], rh: [30, -84], brows: 'shock', mouth: 'o', open: .7, look: [-.6, .3], turn: -.2, cream: .4 }; } },
@@ -349,15 +353,21 @@ const SHOTS = [
     cam: u => ({ pos: LV(FW(-.15, 1.42, 3.7), FW(-.15, 1.42, 3.55), ss(u / 1.15)), look: FW(-.08, 1.3, 1.25), fov: 40, focus: 2.4, aper: 6 }),
     set(u, tc) { gus.visible = true; gus.pos.copy(FW(-.15, 0, 1.25));
       gus.pose = { lh: [-30, -80], rh: [lerp(30, 26, ss(u / .4)), lerp(-80, -170, ss(u / .4))], bendR: -6, brows: 'skeptic', mouth: 'flat', look: [.3, 0], tilt: -.08, cream: .4, ...(talk('gus', tc) ?? {}) }; } },
+  // no square: the eye spins, two alarm pulses, the jaws clamp the MIDDLE, SPLURT; then (u ≥ 1.6) a clean, normally lit look:
+  // the bad tube (crooked, pinched mid-tube, paste oozing) BESIDE a good one (straight flat tail, the square at its edge)
   { t0: 29.0, t1: 32.1, name: 'chaos', loc: 'F',
     cam: u => u < .7 ? { pos: FW(.0, FX.BY + .45, .82).add(shake(u, .006)), look: FW(-.02, FX.BY + .44, -.19), fov: 36, focus: 1.0, aper: 7 }
-      : { pos: FW(.32, 1.17, .92).add(shake(u, .01 + .01 * u)), look: FW(.14, 1.08, -.08), fov: 38, focus: .95, aper: 7 },
-    set(u, tc) { FX.beltTex.offset.x = -(tc * .5 % 1);
+      : u < 1.6 ? { pos: FW(.32, 1.17, .92).add(shake(u, .01 + .01 * u)), look: FW(.14, 1.08, -.08), fov: 38, focus: .95, aper: 7 }
+      : { pos: FW(XS + .065, FX.BY + .17, .55 - .03 * ss((u - 1.6) / 1.5)), look: FW(XS + .065, FX.BY + .11, 0), fov: 38, focus: .55, aper: 3 },
+    set(u, tc) { FX.beltTex.offset.x = -(Math.min(tc, 30.6) * .5 % 1);
       const cur = runBelt(tc, [CHAOS_JOB]); const st = stationRig(tc, cur); FX.eye.draw({ open: 1, look: st.look, spiral: u > .3 ? u : 0, sweat: clamp((u - .1) * 1.5) });
-      const al = u > .7 ? .5 + .5 * Math.sin(u * 12.6) : 0; FX.alarmM.color.setRGB(.35 + .65 * al, .05, .05); FX.alarmLight.intensity = al * 2.5;
-      if (u > 1.1) CREAM.forEach((m, i) => { if (i >= 9) return; m.visible = true; m.scale.setScalar(.7);   // the mess: paste on the crooked crimp, blobs that land on the belt and stay
-        if (i < 2) { const T = cur?.T ?? FX.pool[0]; if (!T || !T.group.visible) { m.visible = false; return; } T.group.updateMatrixWorld(true); m.position.copy(T.mesh.localToWorld(V(i ? -.012 : .014, T.L * (.97 + i * .03), .015))); return; }   // stuck on the crooked crimp
-        const vx = (hash(i) - .5) * .6, vy = .5 + hash(i * 2) * .9, vz = .05 + hash(i * 5) * .2, g = 4.5, y0 = FX.BY + .22, yl = FX.BY + .03;
+      const al = ALARM(u); FX.alarmM.color.setRGB(.35 + .65 * al, .05, .05); FX.alarmLight.intensity = al * 2.5;
+      if (u >= 1.6) { const G = FX.getTube(1);   // the good one, finished like the hero tube
+        if (G.opts.body !== '#ffffff' || G.opts.square !== '#0c0c0e' || G.opts.stripe !== '#1f5fd8') { G.opts.body = '#ffffff'; G.opts.stripe = '#1f5fd8'; G.setSquare('#0c0c0e'); }
+        G.setSeal(1, 0, 0); G.setFill(1); G.group.position.set(XS + .13, FX.BY + .026, 0); G.group.rotation.set(0, 0, 0); G.group.scale.setScalar(1); }
+      if (u > 1.1) CREAM.forEach((m, i) => { if (i >= 9) return; m.visible = true; m.scale.setScalar(.7);   // the mess: paste on the crooked crimp, blobs that land on the belt (to the left) and stay
+        if (i < 2) { const T = cur?.T ?? FX.pool[0]; if (!T || !T.group.visible) { m.visible = false; return; } T.group.updateMatrixWorld(true); m.position.copy(T.mesh.localToWorld(V(i ? -.012 : .014, T.L * (.97 + i * .03), .015))); return; }
+        const vx = -.05 - hash(i) * .35, vy = .5 + hash(i * 2) * .9, vz = .05 + hash(i * 5) * .2, g = 4.5, y0 = FX.BY + .22, yl = FX.BY + .03;
         const kl = (vy + Math.sqrt(vy * vy + 2 * g * (y0 - yl))) / g, k = Math.min(u - 1.15, kl);
         if (k < 0) { m.visible = false; return; }
         m.position.copy(FW(XS + vx * k, y0 + vy * k - g / 2 * k * k, vz * k)); if (k >= kl) m.scale.set(.9, .35, .9); }); } },
@@ -369,7 +379,7 @@ const SHOTS = [
     cam: u => ({ pos: V(.3, 1.3, 1.15), look: V(.3, 1.22, -1.0), fov: 40, focus: 2.15, aper: 22, still: true }),
     set(u, tc) { MK.setBay(false);
       nana.visible = true; nana.pos.copy(V(.3, 0, -1.0)); nana.pose = { lh: [-24, -92], rh: [30, -100], brows: 'neutral', mouth: 'smile', look: [0, 0], blink: blink(tc, 1), ...(talk('nana', tc) ?? {}) };
-      orient(NTUBE, camRel(-.12, -.15, -.65), V(1, .18, .3), V(-.15, 0, 1)); NTUBE.setSeal(1);
+      orient(NTUBE, camRel(-.105, -.17, -.5), V(.8, .5, .25), V(-.15, 0, 1), 1.05); NTUBE.setSeal(1);   // closer and tilted up: the flat tail and the square read (below her mouth)
       FISTS.nana.mesh.visible = true; FISTS.nana.mesh.position.copy(NTUBE.group.position.clone().addScaledVector(NTUBE.group.up.clone().applyQuaternion(NTUBE.group.quaternion), .05).add(V(0, -.005, .02))); FISTS.nana.mesh.lookAt(camera.position); FISTS.nana.mesh.scale.setScalar(.38);
       const cr = { cream: 1, brows: 'up', mouth: 'flat', look: [.3, -.1] };
       gym.visible = true; gym.pos.copy(V(-.22, 0, -3.6)); gym.pose = { ...cr, lh: [-40, -80], rh: [40, -80] };
@@ -402,15 +412,15 @@ function reset(t, S) {
   for (const f of Object.values(FISTS)) f.mesh.visible = false;
   phone.group.visible = false; shaker.visible = false; cart.visible = cart2.visible = scooter.visible = false;
   CREAM.forEach(m => { m.visible = false; m.scale.setScalar(1); }); CONF.forEach(m => m.visible = false); BOXH.forEach(b => { b.visible = false; b.scale.setScalar(1); });
-  MK.setBay(t < 9.45); MK.lastSign.visible = false; MK.cartons[0].position.set(-.2, .14, 3.6);
+  MK.setBay(t < 9.45); MK.lastSign.visible = false; inkLastSign(); MK.cartons[0].position.set(-.2, .14, 3.6);
   const m = S.loc === 'M'; MK.setVisible(m); FX.setVisible(!m); FX.hideTubes();
   stationRig(t, null); FX.alarmM.color.set('#5a1010'); FX.alarmLight.intensity = 0; FX.btn.position.y = 1.03; FX.beltTex.offset.x = 0;
   MK.cartons[0].rotation.set(0, 0, 0); MK.lastSign.rotation.set(0, -Math.PI / 2, 0); phone.group.scale.setScalar(1);
   if (S.loc === 'F') { gus.spec.hat = HARD; nana.spec.hat = HARD; } else { gus.spec.hat = CAPHAT; nana.spec.hat = null; }
   // the shelf lamp over the last tube: flickers on at 8.0, on until the splat
   const lampOn = t >= 9.8 && t < 13.35 ? 1 : t >= 9.45 && t < 9.8 ? (Math.sin(t * 90) > .2 ? 1 : 0) : 0;
-  MK.spotM.color.setScalar(lampOn ? 1.6 : .8); MK.spot.intensity = lampOn * .22;
-  MK.updateMotes(t); FX.updateSteam(t);
+  MK.spotM.color.setScalar(lampOn ? 1.25 : .8); MK.spot.intensity = lampOn * .22;
+  MK.updateMotes(t); FX.updateSteam(t); post.vig.uniforms.contrast.value = .25; post.vig.uniforms.sat.value = 1.15;
   if (S.loc === 'F') FX.eye.draw({ open: 1, look: [.6, .3] });
 }
 
@@ -449,10 +459,10 @@ function pow(txt, x, y, t, t0, dur, col = '#ffd84a', rot = -.12, size = 120) {
 function label(txt, x, y, col = '#ffffff', size = 76, a = 1) {
   if (a <= 0) return; og.save(); og.globalAlpha = a; og.font = `800 ${size}px Baloo2`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.lineWidth = size * .24; og.strokeStyle = '#1c1418'; og.strokeText(txt, x, y); og.fillStyle = col; og.fillText(txt, x, y); og.restore();
 }
-function stamp(t, t0, y = H * .4, word = 'WRONG') {
+function stamp(t, t0, y = H * .4, word = 'WRONG', x = W / 2, sc = 1) {
   const k = t - t0; if (k < 0) return;
   const s = k < .12 ? lerp(1.9, .95, ei(k / .12)) : .95 + .05 * Math.exp(-(k - .12) * 9) * Math.cos((k - .12) * 30);
-  og.save(); og.translate(W / 2, y); og.rotate(-.18); og.scale(s * .92, s * .92); og.globalAlpha = clamp(k / .06);
+  og.save(); og.translate(x, y); og.rotate(-.18); og.scale(s * .92 * sc, s * .92 * sc); og.globalAlpha = clamp(k / .06);
   const w = 860, h = 250; og.lineJoin = 'round';
   og.fillStyle = 'rgba(255,255,255,.3)'; og.strokeStyle = '#e8231a'; og.lineWidth = 22;
   og.beginPath(); og.roundRect(-w / 2, -h / 2, w, h, 30); og.fill(); og.stroke();
@@ -472,6 +482,11 @@ function speedLines(t, a = 1, dir = 1) {
 }
 function whiteout(a) { if (a <= 0) return; og.save(); og.fillStyle = `rgba(250,255,252,${clamp(a)})`; og.fillRect(0, 0, W, H); og.restore(); }
 function redWash(a) { if (a <= 0) return; og.save(); og.fillStyle = `rgba(255,40,30,${a * .18})`; og.fillRect(0, 0, W, H); og.restore(); }
+function inkLastSign() {   // the LAST ONE! tag's text, drawn at render time (drawn at build time it came out blank)
+  if (MK.lastSignInked) return; const m = MK.lastSign.children.find(o => o.isMesh && o.material.map); if (!m) return;
+  const c = m.material.map.image, g = c.getContext('2d'); g.fillStyle = '#ffd84a'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#d8231a'; g.lineWidth = 10; g.strokeRect(6, 6, 244, 116);
+  g.fillStyle = '#d8231a'; g.font = '800 64px Baloo2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LAST ONE!', 128, 70); m.material.map.needsUpdate = true; MK.lastSignInked = true;
+}
 function vignetteSpot(a) { if (a <= 0) return; const g = og.createRadialGradient(W * .5, H * .42, 200, W * .5, H * .42, 1100); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(10,6,12,${.55 * a})`); og.save(); og.fillStyle = g; og.fillRect(0, 0, W, H); og.restore(); }
 
 let texts = [];
@@ -497,31 +512,33 @@ function render(t) {
   const N = S.name;
   if (N === 'hook') { headline(t, [['BLACK SQUARE', -62, '#ffffff'], ['= CHEMICALS?', 62, '#ffd84a']]); ring(GTUBE.squareWorld(), t, .05, 92); }
   if (N === 'alarm') pow('!!!', W * .78, H * .2, t, 3.85, 1.4, '#ff6a50', .12, 120);
-  if (N === 'rip') { pow('RIIIP!', W * .3, H * .22, t, 5.37, .5, '#ffffff', -.1, 104); ring(MTUBE.squareWorld(), t, 5.55, 56, '#ff3b30'); }
-  if (N === 'gym') { pow('RIIIP!', W * .32, H * .2, t, 5.97, .45, '#ffd84a', .1, 104); if (u < 1.9) ring(YTUBE.squareWorld(), t, 6.2, 56, '#ff3b30'); pow('BOING!', W * .7, H * .3, t, 8.1, .15, '#ffd84a', .1, 96); sweat(gym, t, 6.9, -1); }
+  if (N === 'rip') { pow('RIIIP!', W * .3, H * .22, t, 5.37, .5, '#ffffff', -.1, 104); ring(MTUBE.squareWorld(), t, 5.6, 110, '#ffd84a'); }
+  if (N === 'gym') { pow('RIIIP!', W * .32, H * .2, t, 5.97, .45, '#ffd84a', .1, 104); if (u < 1.9) ring(YTUBE.squareWorld(), t, 6.2, u > .55 ? 130 : 56, '#ff3b30'); pow('BOING!', W * .7, H * .3, t, 8.1, .15, '#ffd84a', .1, 96); sweat(gym, t, 6.9, -1); }
   if (N === 'last' && u >= 1.2) { vignetteSpot(ss(seg(t, 9.65, 10.05))); const p = proj(TUBE_SPOT.clone().add(V(0, .12, 0))); if (t > 9.85) { og.save(); og.globalAlpha = .6 + .4 * Math.sin(t * 12); og.fillStyle = '#ffffff'; og.beginPath(); for (let a = 0; a < 8; a++) { const r = a % 2 ? 14 : 46; og.lineTo(p[0] + 70 + Math.cos(a / 8 * 6.28) * r, p[1] - 110 + Math.sin(a / 8 * 6.28) * r); } og.fill(); og.restore(); }
-    ring(HERO.squareWorld(), t, 10.0, 58, '#ffd84a'); }
+    ring(HERO.squareWorld(), t, 10.0, 130, '#ffd84a'); label('LAST ONE!', W * .5, H * .1, '#ffd84a', 124, clamp((t - 9.9) / .15)); }
   if (N === 'race') { speedLines(t, 1, 1); pow('ZOOOM!', W * .6, H * .2, t, 10.8, 1.0, '#ffd84a', -.08, 120); }
   if (N === 'tug') { const p = proj(TUBE_SPOT); if (u < .35) burst(p[0], p[1], t, 11.9, '#ffffff'); else pow('STRETCH!', W * .5, H * .22, t, 12.3, 1.0, '#7be07b', -.06, 100); if (u > .6) sweat(gus, t, 12.5, -1); }
   if (N === 'splat') { burst(W * .45, H * .42, t, 13.35, '#ffffff'); whiteout(1 - clamp((t - 13.35) / .08)); pow('SPLAT!', W * .5, H * .25, t, 13.4, .75, '#ffffff', -.1, 170); }
   if (N === 'wrong') { stamp(t, 14.25, H * .42); }
   if (N === 'notyou') ring(NTUBE.squareWorld(), t, 17.05, 58, '#ffd84a');
-  if (N === 'factory') { const k = t - 19.02; if (k > 0 && k < .5) pow('KA-CHUNK!', W * .56, H * .33, t, 19.02, .6, '#7be07b', -.1, 96); ring(FW(-.02, FX.BY + .36, -.19), t, 19.5, 64, '#ffd84a'); }   // "this machine": ring its eye
+  if (N === 'factory') ring(FW(-.02, FX.BY + .36, -.19), t, 19.35, 110, '#ffd84a');   // "this machine": ring its eye (no KA-CHUNK! word: C6)   // "this machine": ring its eye
   if (N === 'fill') { pow('SQUISH!', W * .7, H * .28, t, 22.95, .6, '#ffffff', .1, 100);
-    const T = FX.pool[0]; if (T && T.group.visible) { const p = proj(T.mesh.localToWorld(V(0, T.L, 0))); label('OPEN END', p[0] + 250, p[1] + 40, '#ffffff', 64, clamp((t - 22.75) / .15)); } }
+    const T = FX.pool[0]; if (T && T.group.visible) { const p = proj(T.mesh.localToWorld(V(0, T.L, 0))); label('OPEN END', Math.min(W - 280, p[0] + 300), p[1] + 40, '#ffffff', 104, clamp((t - 22.75) / .15)); } }
   if (N === 'cycle') { const s = jobState(HERO_JOB, tc), T = FX.pool[0];
     if (T && T.group.visible && s && s.stage === 'station' && t < 25.95) ring(T.squareWorld(), t, 24.9, t > 25.0 ? 150 : 46, '#ffd84a');
     pow('BEEP!', W * .3, H * .22, t, 24.95, .45, '#7be07b', -.1, 110);
-    pow('SNIP!', W * .72, H * .27, t, 26.53, .5, '#ffffff', .1, 104); }
-  if (N === 'chaos') { if (u > .7) redWash(.5 + .5 * Math.sin(u * 12.6)); const T0 = FX.pool[0];
+    pow('SNIP!', W * .72, H * .27, t, 26.53, .5, '#ffffff', .1, 104);
+    if (t > 26.8 && T && T.group.visible) ring(T.squareWorld(), t, 26.8, 120, '#ffd84a'); }   // the finished tail: the square right at the cut edge
+  if (N === 'chaos') { redWash(ALARM(u)); const T0 = FX.pool[0];
     if (u > .7 && u < 1.15 && T0 && T0.group.visible) { const p = T0.mesh.localToWorld(V(0, T0.L * .89, T0.R)); ring(p, t, 29.7, 44); label('NO SQUARE', proj(p)[0], proj(p)[1] - 110, '#ff6a50', 60, clamp((u - .72) / .12)); }
-    pow('SPLURT!', W * .55, H * .26, t, 30.15, .5, '#ffffff', -.12, 120); if (u > 1.3) { const T1 = FX.pool[0]; if (T1 && T1.group.visible) ring(T1.mesh.localToWorld(V(0, T1.L * .93, 0)), t, 30.35, 60, '#ff3b30'); } }
+    pow('SPLURT!', W * .55, H * .26, t, 30.15, .5, '#ffffff', -.12, 120); if (u > 1.3) { const T1 = FX.pool[0]; if (T1 && T1.group.visible) ring(T1.mesh.localToWorld(V(0, T1.L * .93, 0)), t, 30.35, u >= 1.6 ? 120 : 60, '#ff3b30'); }
+    if (u >= 1.6) { const G = FX.pool[1]; if (G && G.group.visible) { const q = proj(G.mesh.localToWorld(V(0, G.L, 0))); pow('✓', q[0], q[1] - 150, t, 30.65, 1.45, '#7be07b', 0, 130); } } }
   if (N === 'belt') { const p = (tc - QT0) / QSTEP, f = p - Math.floor(p), i = Math.floor(p), T = FX.pool[i]; if (T && f > .38 && i < QUEUE.length) { ring(T.squareWorld(), t, QT0 + i * QSTEP + .38 * QSTEP, 40, '#ffd84a'); pow('BEEP!', W * .8, H * .17, t, QT0 + i * QSTEP + .4 * QSTEP, .25, '#7be07b', -.08, 90); } }
-  if (N === 'answer') ring(NTUBE.squareWorld(), t, 34.75, 58, '#ffd84a');
+  if (N === 'answer') ring(NTUBE.squareWorld(), t, 34.75, 95, '#ffd84a');
   if (N === 'hug') ring(GTUBE.squareWorld(), t, 41.35, 48, '#ffd84a');
   if (N === 'wink') pow('✓', W * .76, H * .3, t, 43.45, .6, '#7be07b', 0, 130);
   if (N === 'loop') { if (t > 45.6) whiteout(1); }
-  if (QS.has('thumb')) { headline(.5, [['BLACK SQUARE', -62, '#ffffff'], ['= CHEMICALS?', 62, '#ffd84a']]); stamp(1, 0, H * .86, 'MYTH?'); }   // below the tube: the face and the ringed square stay clear
+  if (QS.has('thumb')) { headline(.5, [['BLACK SQUARE', -62, '#ffffff'], ['= CHEMICALS?', 62, '#ffd84a']]); stamp(1, 0, H * .645, 'MYTH?', W * .33, .64); }   // ~2/3 down (clear of the grid's view-count), left of the ringed square   // below the tube: the face and the ringed square stay clear
   if (!QS.has('nocap')) { const caps = STORY.caps.filter(c => c.t0 >= 3.3); drawCaps(og, caps, t, W, H); }
 }
 // sound events (the score carries the music cues; mix.py synthesises these). At most two under any line.
@@ -542,7 +559,7 @@ const EV = [
   { t: 20.65, type: 'servo' }, { t: 21.9, type: 'blip' },
   { t: 22.95, type: 'squish' },
   { t: 23.9, type: 'hero' },
-  { t: 29.05, type: 'beepq' }, { t: 29.35, type: 'beepq' }, { t: 29.55, type: 'spin' }, { t: 30.1, type: 'krunch' }, { t: 30.15, type: 'splurt' }, { t: 29.7, type: 'alarm', d: 1.2 },
+  { t: 29.05, type: 'beepq' }, { t: 29.35, type: 'beepq' }, { t: 29.55, type: 'spin' }, { t: 30.1, type: 'krunch' }, { t: 30.15, type: 'splurt' }, { t: 29.72, type: 'alarm', d: .18 }, { t: 29.95, type: 'alarm', d: .18 },   // two short pulses, with the red wash
   { t: QT0 + .2, type: 'qbeep' }, { t: QT0 + 2 * QSTEP + .2, type: 'qbeep' },
   { t: 34.45, type: 'fridge', d: 6.3 },
   { t: 43.45, type: 'ting' },

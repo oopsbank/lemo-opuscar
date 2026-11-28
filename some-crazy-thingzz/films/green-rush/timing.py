@@ -19,6 +19,10 @@ for L in lines:
     for a, b in zip(gs, gs[1:]): a['t1'] = b['t0']
     nw = len(shown)   # Clarity C7: a line stays up for at least words/3 + 0.3 s, never under 1 s
     gs[-1]['t1'] = round(max(at + dur + .35, gs[0]['t0'] + nw / 3 + .3, gs[0]['t0'] + 1.0, gs[-1]['t0'] + .55) + .0015, 3)
+    # lines.json may pin the caption to the picture: capFrom / capTo (e.g. end it at a cut so it isn't read as the next speaker's line); C7 still holds
+    if 'capFrom' in L: gs[0]['t0'] = L['capFrom']
+    if 'capTo' in L: gs[-1]['t1'] = L['capTo']
+    if gs[-1]['t1'] - gs[0]['t0'] < max(1.0, nw / 3 + .3) - 1e-6: sys.exit(f"{L['id']}: capFrom/capTo leave {gs[-1]['t1'] - gs[0]['t0']:.2f} s, C7 needs {max(1.0, nw / 3 + .3):.2f}")
     caps += [{k: v for k, v in c.items() if v is not False} for c in gs]
     subs.append({'t0': gs[0]['t0'], 't1': gs[-1]['t1'], 'text': L.get('cap') or L['text']})
     hop = sr // 24; rms = [float(np.sqrt(np.mean(x[k:k + hop] ** 2))) for k in range(0, len(x), hop)]

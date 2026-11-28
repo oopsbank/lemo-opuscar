@@ -13,14 +13,14 @@
    "text": "Green: natural. Black: chemicals!",
    "hot": true,
    "who": "teen",
-   "t1": 3.78
+   "t1": 3.7
   },
   {
-   "t0": 3.78,
+   "t0": 3.7,
    "text": "Everybody! Check your squares!",
    "hot": true,
    "who": "gus",
-   "t1": 5.636
+   "t1": 5.35
   },
   {
    "t0": 6.55,
@@ -151,8 +151,8 @@
    "text": "Green: natural. Black: chemicals!"
   },
   {
-   "t0": 3.78,
-   "t1": 5.636,
+   "t0": 3.7,
+   "t1": 5.35,
    "text": "Everybody! Check your squares!"
   },
   {

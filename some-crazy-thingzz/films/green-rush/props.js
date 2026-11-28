@@ -87,19 +87,19 @@ export function makePhone() {
     g.fillStyle = '#ff4fa3'; g.beginPath(); g.arc(70, 62, 34, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 40px Baloo2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', 70, 64);
     if (!st.bare) { g.fillStyle = '#3a2030'; g.font = '800 40px Baloo2'; g.textAlign = 'left'; g.fillText('TOOTHPASTE CODE', 122, 64); }
     // the post: two rows
-    const row = (y, col, word, wc) => {
-      g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(30, y - 120, W - 60, 230, 26); g.fill();
-      g.fillStyle = col; g.fillRect(60, y - 65, 130, 130); g.strokeStyle = '#1c1418'; g.lineWidth = 6; g.strokeRect(60, y - 65, 130, 130);
-      let fs = 74; g.font = `800 ${fs}px Baloo2`; while (g.measureText(word).width > W - 60 - 226 && fs > 30) { fs -= 2; g.font = `800 ${fs}px Baloo2`; }
-      g.fillStyle = wc; g.textAlign = 'left'; g.fillText(word, 222, y);
+    const row = (y0, col, word, wc) => {   // a card: the colour square on top, the word big under it, the full width of the screen (legible at phone size)
+      g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(22, y0, W - 44, 372, 26); g.fill();
+      g.fillStyle = col; g.fillRect(W / 2 - 72, y0 + 24, 144, 144); g.strokeStyle = '#1c1418'; g.lineWidth = 7; g.strokeRect(W / 2 - 72, y0 + 24, 144, 144);
+      const sx = .86; let fs = 136; g.font = `800 ${fs}px Baloo2`; while (g.measureText(word).width * sx > W - 50 && fs > 40) { fs -= 2; g.font = `800 ${fs}px Baloo2`; }   // letters narrowed a little so the font can be bigger
+      g.save(); g.translate(W / 2, y0 + 272); g.scale(sx, 1); g.fillStyle = wc; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, 0, 0); g.restore();
     };
-    row(330, '#2fb84a', 'NATURAL', '#1f8a36'); row(610, '#111114', 'CHEMICALS', '#d8231a');
+    row(134, '#2fb84a', 'NATURAL', '#1f8a36'); row(522, '#111114', 'CHEMICALS', '#d8231a'); g.textBaseline = 'middle';
     // the heart and the count
     const hb = st.heart ?? 0, hs = 1 + .35 * Math.sin(Math.PI * clamp(hb));
-    g.save(); g.translate(150, 880); g.scale(hs, hs); g.fillStyle = '#ff3d7f';
+    g.save(); g.translate(120, 1000); g.scale(hs * .8, hs * .8); g.fillStyle = '#ff3d7f';
     g.beginPath(); g.moveTo(0, 30); g.bezierCurveTo(-70, -20, -40, -70, 0, -36); g.bezierCurveTo(40, -70, 70, -20, 0, 30); g.fill(); g.restore();
-    if (!st.bare) { g.fillStyle = '#3a2030'; g.font = '800 60px Baloo2'; g.textAlign = 'left'; g.fillText(st.likes ?? '98K', 230, 884);
-    g.fillStyle = '#b8a8b0'; g.font = '700 40px Baloo2'; g.fillText('↗ 41K', 230, 960); }
+    if (!st.bare) { g.fillStyle = '#3a2030'; g.font = '800 54px Baloo2'; g.textAlign = 'left'; g.fillText(st.likes ?? '98K', 190, 1004);
+    g.fillStyle = '#b8a8b0'; g.font = '700 40px Baloo2'; g.fillText('↗ 41K', 360, 1004); }
     if (st.cracked) {   // the glass cracks where the stamp landed
       g.strokeStyle = 'rgba(40,30,40,.85)'; g.lineWidth = 5; const cx = 300, cy = 520;
       for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + .3; let x = cx, y = cy; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += Math.cos(a + (h2(i, k, 4) - .5) * .8) * 90; y += Math.sin(a + (h2(i, k, 5) - .5) * .8) * 90; g.lineTo(x, y); } g.stroke(); }

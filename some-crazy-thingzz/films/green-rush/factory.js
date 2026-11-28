@@ -91,6 +91,9 @@ export function buildFactory(scene) {
   const trayLeg = rbox(.5, .55, .35, .02, M('#2a2a2e', .7)); add(trayLeg, F.TX + .45, .275, .1);
   // the console with the big START button (worker side, x = −2.1)
   const con = rbox(.5, 1.0, .4, .04, M('#5f6873', .45)); add(con, -1.15, .5, .95, .3);   // steel-grey control box (beige read as "the machine")
+  { const c = cvs(512, 200), g = c.getContext('2d'); g.fillStyle = '#1c2026'; g.fillRect(0, 0, 512, 200); g.strokeStyle = '#ffcc2a'; g.lineWidth = 12; g.strokeRect(10, 10, 492, 180);   // it says what it is
+    g.fillStyle = '#ffcc2a'; g.font = '800 130px Baloo2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('START', 256, 108);
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(.38, .15), new THREE.MeshStandardMaterial({ map: ctex(c), roughness: .5 })); l.position.set(0, .3, .203); con.add(l); }
   F.btnM = M('#2fb84a', .35); F.btnM.emissive = new THREE.Color('#1a6a2a'); const btn = cyl(.14, .15, .08, F.btnM, 32); add(btn, -1.15, 1.03, .95); F.btn = btn;
   const btnRing = cyl(.18, .18, .025, M('#ffcc2a', .5), 32); add(btnRing, -1.15, 1.005, .95);
   // a red alarm beacon on the machine
