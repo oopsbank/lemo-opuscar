@@ -107,7 +107,7 @@ for (const sd of [-1, 1]) {
   ribbon(sd * (SKIRT + .5), 0, -2.2, 2.0, COMB_BOT - 1.5, COMB_TOP + 1.5, std('#e6dfd2', { roughness: .55, side: THREE.DoubleSide }));   // the outer cladding
 }
 // the gap's ember glow, breathing
-const gapGlow = []; for (const sd of [-1, 1]) for (let i = 0; i < 40; i++) { const s = lerp(COMB_BOT, COMB_TOP, i / 39), g = sprite('#ff3b1a', .0, .35); g.position.copy(PX(s, sd * (HALF + .02), -.03)); scene.add(g); gapGlow.push({ g, s }); }
+const gapGlow = []; for (const sd of [-1, 1]) for (let i = 0; i < 40; i++) { const s = lerp(COMB_BOT, COMB_TOP, i / 39), g = sprite('#ff3b1a', .0, .35); g.position.copy(PX(s, sd * (HALF + .02), -.03)); scene.add(g); gapGlow.push({ g, s, sd }); }
 // the bristles: three rows per side of black nylon, instanced; they ripple, bristle up and push shoes back
 const BR = []; const brGeo = new THREE.CylinderGeometry(.0045, .007, 1, 4, 1, true); brGeo.translate(0, .5, 0);
 for (const sd of [-1, 1]) for (let r = 0; r < 3; r++) for (let s = COMB_BOT - 1.2; s < COMB_TOP + 1.2; s += .026) BR.push({ sd, r, s: s + hash(BR.length) * .02, len: .4 + hash(BR.length + 3) * .05, ph: hash(BR.length + 7) * 6.28 });
@@ -115,13 +115,17 @@ const bristles = new THREE.InstancedMesh(brGeo, nylon, BR.length); bristles.frus
 const brTips = new THREE.InstancedMesh(new THREE.SphereGeometry(.007, 5, 4), std('#3a3a44', { metalness: .3, roughness: .2 }), BR.length); brTips.frustumCulled = false; scene.add(brTips);
 const _up = V(0, 1, 0), _d = new THREE.Vector3();
 let fluff = [];   // [{s, x, amt}] shoes that make the bristles bristle
-function placeBristles(t) {
+const _seg = new THREE.Line3(), _cp = new THREE.Vector3();
+function placeBristles(t, C) {
+  const cp = C && C.cull ? C.pos : null, cr = C?.cull ?? 0, cs = C?.cullS;
   for (let i = 0; i < BR.length; i++) { const b = BR[i], p = P(b.s); p.x = b.sd * (SKIRT - .01); p.y += .3 + b.r * .045;
+    if (cs && b.sd === cs[0] && b.s > cs[1] && b.s < cs[2]) { _m.makeScale(0, 0, 0); bristles.setMatrixAt(i, _m); brTips.setMatrixAt(i, _m); continue; }
     let dx = -b.sd, dy = -.12 + b.r * .05, dz = 0, len = b.len, f = 0;
     for (const q of fluff) { if (q.sd !== b.sd) continue; const d = Math.abs(b.s - q.s); if (d < q.w) f = Math.max(f, q.amt * (1 - d / q.w)); }
     const amb = .02 * Math.sin(t * 2.3 + b.s * 3 + b.ph);
     dy += amb + f * (.55 + .4 * Math.sin(b.ph * 3 + t * 14)); dz += f * .5 * Math.sin(b.ph * 5 + t * 9) + amb; dx *= 1 - f * .35; len *= 1 + f * .15;
     _d.set(dx, dy, dz).normalize(); _q.setFromUnitVectors(_up, _d);
+    if (cp) { _seg.set(p, _p.copy(p).addScaledVector(_d, len)); _seg.closestPointToPoint(cp, true, _cp); if (_cp.distanceTo(cp) < cr) { _m.makeScale(0, 0, 0); bristles.setMatrixAt(i, _m); brTips.setMatrixAt(i, _m); continue; } }
     _m.compose(p, _q, _s.set(1, len, 1)); bristles.setMatrixAt(i, _m);
     _p.copy(p).addScaledVector(_d, len); _m.compose(_p, _q.identity(), _s.set(1, 1, 1)); brTips.setMatrixAt(i, _m); }
   bristles.instanceMatrix.needsUpdate = true; brTips.instanceMatrix.needsUpdate = true;
@@ -270,11 +274,15 @@ const rubber = phys('#f4e43a', { roughness: .32, clearcoat: .6, clearcoatRoughne
 const SQ = new THREE.Group(); scene.add(SQ);
 const sqBody = new THREE.Group(); SQ.add(sqBody);   // squash & stretch here
 const sqToe = new THREE.Group(); sqToe.position.set(0, 0, -.26); sqBody.add(sqToe);   // the whole clog hangs from its heel so it can stretch toe-first (taffy)
-mesh(shoeGeo(.52, .27, .3, .21, .86, .6), rubber, V(0, .03, .26), sqToe);
+const sqShell = mesh(shoeGeo(.52, .27, .3, .21, .86, .6), rubber, V(0, .03, .26), sqToe);
 mesh(new THREE.BoxGeometry(.3, .035, .54), phys('#e8c81f', { roughness: .5 }), V(0, .018, .26), sqToe);
-for (let i = 0; i < 11; i++) { const r = i < 4 ? 0 : i < 8 ? 1 : 2, x = r === 2 ? ((i - 8) - 1) * .07 : ((i % 4) - 1.5) * .065, z = .36 + r * .065;
-  const h = mesh(new THREE.CircleGeometry(.024, 14), new THREE.MeshBasicMaterial({ color: '#5e4c00' }), V(x, .25 - r * .035, z), sqToe, false); h.rotation.x = -Math.PI / 2 + .5 + r * .3; }
-const strap = mesh(new THREE.TorusGeometry(.13, .02, 10, 24, Math.PI), rubber, V(0, .15, .06), sqToe); strap.rotation.set(0, Math.PI / 2, -.35);
+{ SQ.updateMatrixWorld(true); const rc = new THREE.Raycaster(), holeMat = new THREE.MeshBasicMaterial({ color: '#4a3a00' }), holeGeo = new THREE.CircleGeometry(.028, 16);
+  for (const [x, z] of [[-.09, .3], [-.03, .3], [.03, .3], [.09, .3], [-.1, .37], [-.035, .37], [.035, .37], [.1, .37], [-.07, .44], [0, .44], [.07, .44], [-.035, .5], [.035, .5]]) {
+    rc.set(V(x, 1, z - .26), V(0, -1, 0)); const hit = rc.intersectObject(sqShell)[0]; if (!hit) continue;
+    const h = mesh(holeGeo, holeMat, sqToe.worldToLocal(hit.point.clone()).addScaledVector(hit.face.normal, .003), sqToe, false); h.lookAt(hit.point.clone().add(hit.face.normal)); } }
+const strapMat = phys('#d4a017', { roughness: .4, clearcoat: .4 });
+const strap = mesh(new THREE.TorusGeometry(.175, .028, 10, 28, Math.PI), strapMat, V(0, .16, .12), sqToe); strap.rotation.set(-Math.PI / 2 + .55, 0, 0);
+for (const sd of [-1, 1]) mesh(new THREE.CylinderGeometry(.035, .035, .025, 16), phys('#fff3b0', { roughness: .3 }), V(sd * .175, .16, .12), sqToe, false).rotation.z = Math.PI / 2;
 const sqEyes = [-1, 1].map(s => makeEye(sqBody, V(s * .068, .27, .1), .06, rubber));
 const tear = mesh(new THREE.SphereGeometry(.022, 12, 8), phys('#bfe9ff', { roughness: .02, transmission: .0, transparent: true, opacity: .85, clearcoat: 1 }), V(.1, .26, .16), sqBody, false); tear.visible = false;
 
@@ -330,8 +338,9 @@ function placeCrowd(t, mood) {
   let n = 0;
   for (let i = 0; i < CR.length && n < NC; i++) { const c = CR[i]; let pos, yaw = 0, vis = true, bob = 0;
     if (c.esc) { const s = stepS(c.i % NSTEP); if (s < COMB_BOT + .2 || s > COMB_TOP - .3) vis = false; if (mood.hide && s > mood.hide[0] && s < mood.hide[1]) vis = false;
-      let x = lerp(c.x, (c.i % 3 - 1) * .0 + (hash(c.i) - .5) * .25, mood.center ?? 0); if ((c.i * 7) % 5 === 0 && (mood.center ?? 0) > .5) vis = false;
-      if (c.rub && (mood.center ?? 0) < .5 && t < T.morning) x = Math.sign(c.x || 1) * (1.2 + .12 * Math.sin(t * 6 + c.ph));
+      const side = c.rub && t < T.morning ? Math.sign(c.x || 1) * (1.2 + .12 * Math.sin(t * 6 + c.ph) * (t < T.stop ? 1 : .3)) : c.x;
+      let x = lerp(side, (hash(c.i) - .5) * .25 + ((c.i % 2) - .5) * .5 * (t < T.morning ? 1 : 0), mood.center ?? 0); if ((c.i * 7) % 5 === 0 && t >= T.morning) vis = false;
+      if (mood.shuffle) bob += Math.sin(Math.PI * mood.shuffle) * .14;
       pos = PX(s, x); bob = Math.abs(Math.sin(t * 5 + c.ph)) * .02; }
     else if (c.boot3 !== undefined) { if (!(t > 33 && t < 50)) vis = false; const s = sqv(t) + 1.2; pos = PX(s, c.x); bob = Math.abs(Math.sin(t * 3 + c.ph)) * .01; }
     else if (c.ramp) { c.ramp.updateMatrixWorld(); pos = c.loc.clone().applyMatrix4(c.ramp.matrixWorld); yaw = c.ramp.rotation.y; }
@@ -380,11 +389,15 @@ shot(2.0, 4.0, 'snap', t => { const tt = Math.min(t, T.frz0), s = sD0(tt), k = e
 shot(4.0, 7.0, 'ms', t => { const s = sD0(t); return { pos: PX(s - .3, -.95, .6), look: PX(s, 1.05, .32), fov: 44, focus: 2.1, aper: 4 }; });
 // 7–15 crane up along the escalator to the dome, then turn round to see the whole city
 const CR0 = () => { const s = sD0(7); return [PX(s - .3, -.95, .6), PX(s, 1.05, .32)]; };
-shot(7, 10.2, 'crane', t => { const [p0, l0] = CR0(), k = eio(seg(t, 7, 9.6)), r = eio(seg(t, 8.8, 10.2));
-  const pos = new THREE.CatmullRomCurve3([p0, PX(5, -1.0, 2.6), PX(12, -.8, 5.5), PX(19, -.6, 8), V(-.5, 22, 22), V(0, 25, 24)]).getPointAt(k);
-  const lookFwd = LV(l0, PX(L + 4, 0, 4), k), lookBack = V(0, 1, -4);
-  return { pos, look: LV(lookFwd, lookBack, r).add(V(0, 0, 0)), fov: lerp(44, 62, k), focus: 30, aper: lerp(4, .6, k) }; });
-shot(10.2, 12.6, 'bill', t => ({ pos: BB.clone().add(V(lerp(-4.2, 3.6, eio(seg(t, 10.2, 12.6))), -1.2, -12.5)), look: BB.clone().add(V(lerp(-4.6, 3.9, eio(seg(t, 10.2, 12.6))), -.4, 0)), fov: 42, focus: 12.5, aper: 1.5 }));
+// 7–10.2: everyone else does it too — a sneaker rubbing up close, then the whole line hugging the sides
+const CYC = COMB_TOP - COMB_BOT, rubS = (i, t) => ((i % NSTEP) * PITCH + offAt(t)) % CYC + COMB_BOT;
+let RUB1 = null;
+shot(7, 8.6, 'rub1', t => { if (RUB1 === null) { let best = 1e9; for (const c of CR) if (c.esc && c.rub && c.x > 0) { const d = Math.abs(rubS(c.i, 7) - 10.5); if (d < best) { best = d; RUB1 = c.i; } } }
+  const s = rubS(RUB1, t); return { pos: PR(s + 1.1, .2, 1.0), look: PR(s, 1.2, .3), fov: 40, focus: 1.4, aper: 5, cull: .5 }; });
+shot(8.6, 10.2, 'line', t => { const k = eio(seg(t, 8.6, 10.2)); return { pos: PX(17.5 + k * .6, -.2, 3.2), look: PX(9 + k * .6, .2, 0), fov: 44, focus: 7, aper: 1.5 }; });
+// 10.2–12.6: the billboard, whole for a second, then a push into JUST RUB THE BRISTLES
+const BBFULL = () => ({ pos: BB.clone().add(V(0, -.4, -26.5)), look: BB.clone().add(V(0, -.4, 0)) });
+shot(10.2, 12.6, 'bill', t => { const k = eio(seg(t, 11.4, 12.6)), f = BBFULL(); return { pos: LV(f.pos, BB.clone().add(V(2.3, -.4, -20)), k), look: LV(f.look, BB.clone().add(V(2.3, -.4, 0)), k), fov: lerp(58, 46, k), focus: lerp(26.5, 20, k), aper: .6 }; });
 shot(12.6, 15, 'rubbers', t => { const k = seg(t, 12.6, 15); return { pos: PX(9.5 + k * .8, -.2, 2.4), look: PX(7.8 + k * .8, 1.3, .4), fov: 44, focus: 2.6, aper: 3.5 }; });
 // 15–22: Squish and Mom at the foot of the escalator
 const FOOT = V(-.25, 0, COMB_BOT - 1.3);
@@ -395,18 +408,19 @@ shot(19.9, 22, 'board', t => ({ pos: FOOT.clone().add(V(1.3, .55, -1.4)), look: 
 // 22–30 the temptation
 shot(22, 25, 'ride', t => { const s = sqv(t); return { pos: PX(s + 5.2, -1.0, 2.1), look: PX(s + 1.2, .3, .3), fov: 40, focus: 4.4, aper: 3 }; });
 shot(25, 27.4, 'top', t => { const s = sSquish(t); return { pos: PX(s - .5, .3, 3.6), look: PX(s + .2, .5, 0), fov: 46, focus: 3.5, aper: 3 }; });
-shot(27.4, 28.9, 'toe', t => { const s = sSquish(t); return { pos: PX(s + .8, .35, 1.0), look: PX(s, 1.55, .1), fov: 36, focus: 1.6, aper: 6 }; });
+shot(27.4, 28.6, 'toe', t => { const s = sSquish(t); return { pos: PX(s + .8, .35, 1.0), look: PX(s, 1.55, .1), fov: 36, focus: 1.6, aper: 6 }; });
 // 28.9–30 the slit between the step and the skirt, glowing
-shot(28.9, 30.0, 'slit', t => { const s = sSquish(t), k = seg(t, 28.9, 30); return { pos: PR(s + 1.0 + .1 * k, .75, 1.7), look: PR(s + 1.0, 1.84, -.02), fov: 32, focus: 2.0, aper: 6 }; });
+shot(28.6, 30.1, 'slit', t => { const s = sSquish(t) + 1.0, k = seg(t, 28.6, 30.1); return { pos: PR(s - .25 + .06 * k, 1.3, 1.3), look: PR(s + .1 + .06 * k, 1.83, 0), fov: 22, focus: 1.45, aper: 5, cullS: [1, s - .9, s + .9] }; });
 // 30–42 the gap
-shot(30.0, 31.6, 'gap', t => { const s = sSquish(t); return { pos: PX(s + .55, .7, .85), look: PX(s, 1.72, .04), fov: 30, focus: 1.35, aper: 7, shake: .3 }; });
-shot(31.6, 33.0, 'face', t => { const s = sSquish(t); return { pos: PX(s + .35, 1.05, .95), look: PX(s, 1.45, .25), fov: 40, focus: .85, aper: 8, shake: .5 }; });
-shot(33.0, 35.0, 'fight', t => { const s = sSquish(t); return { pos: PX(s - .85, .55, .6), look: PX(s, 1.5, .2), fov: 44, focus: 1.3, aper: 6, shake: .5 }; });
-shot(35.0, 37.0, 'mom', t => { const s = sqv(t); return { pos: PX(s + 2.0, -.25, .75), look: PX(s, -.5, .3), fov: 40, focus: 2.0, aper: 5, shake: .6 }; });
-shot(37.0, 39.0, 'teeth', t => { const s = sSquish(t); return { pos: PX(s + 2.4, .35, 1.25), look: PX(s + .3, 1.15, .15), fov: 40, focus: 2.4, aper: 3, shake: .8 }; });
+shot(30.1, 31.6, 'gap', t => { const s = sSquish(t); return { cull: .5,  pos: PX(s + .55, .7, .85), look: PX(s, 1.72, .04), fov: 30, focus: 1.35, aper: 7, shake: .3 }; });
+shot(31.6, 33.0, 'face', t => { const s = sSquish(t); return { cull: .6,  pos: PX(s + .35, 1.05, .95), look: PX(s, 1.45, .25), fov: 40, focus: .85, aper: 8, shake: .5 }; });
+shot(33.0, 35.0, 'fight', t => { const s = sSquish(t); return { cull: .55,  pos: PX(s - .85, .55, .6), look: PX(s, 1.5, .2), fov: 44, focus: 1.3, aper: 6, shake: .5 }; });
+shot(35.0, 36.1, 'stretch', t => { const s = sSquish(t), k = seg(t, 35, 36.1); return { pos: PR(s - 1.0 - .1 * k, .95, .95), look: PR(s, 1.5, .1), fov: 40, focus: 1.3, aper: 5, shake: .3, cullS: [1, s - 1.2, s + .8] }; });
+shot(36.1, 37.0, 'mom', t => { const s = sqv(t); return { pos: PX(s - 1.3, -1.1, 1.8), look: PX(s + 1.7, .2, .2), fov: 46, focus: 2.2, aper: 3.5, shake: .6 }; });
+shot(37.0, 39.0, 'teeth', t => { const s = sSquish(t); return { cull: .5,  pos: PX(s + 2.4, .35, 1.25), look: PX(s + .3, 1.15, .15), fov: 40, focus: 2.4, aper: 3, shake: .8 }; });
 shot(39.0, 42.0, 'duke', t => { const s = sDuke(t); return { pos: PX(s + .9, .2, .55), look: PX(s, .7, .3), fov: 40, focus: 1.0, aper: 7, shake: .6 }; });
 // 42–50 the red button
-shot(42.0, 43.4, 'jump', t => { const s = sDuke(T.crack); return { pos: PX(COMB_TOP + 2.6, -1.2, 1.5), look: LV(PX(s, .9, .3), BTN.clone().add(V(0, .7, 0)), ss(seg(t, 42.4, 43.4))), fov: 44, focus: 3.5, aper: 3 }; });
+shot(42.0, 43.4, 'jump', t => { const d = DUKE.position, b = BTN.clone().add(V(0, .8, 0)); return { pos: BTN.clone().add(V(-.6, 1.9, 3.2)), look: LV(d, b, .4), fov: 52, focus: 3.4, aper: 2.5 }; });
 shot(43.4, 44.6, 'button', t => ({ pos: BTN.clone().add(V(-2.0, 1.7, 2.1)), look: BTN.clone().add(V(0, 1.0, 0)), fov: 44, focus: 3.0, aper: 3, shake: t > T.button ? 1.2 * Math.exp(-(t - T.button) * 4) : 0 }));
 shot(44.6, 46.0, 'stopwide', t => ({ pos: PX(6, -5.5, 7.5), look: PX(12, .2, .5), fov: 52, focus: 9, aper: 1.5 }));
 shot(46.0, 47.8, 'pull', t => { const s = sSquish(t); return { pos: PX(s + 1.5, .55, 1.05), look: PX(s, 1.15, .2), fov: 44, focus: 1.8, aper: 5 }; });
@@ -416,7 +430,7 @@ shot(50.0, 56.0, 'truth', t => { const k = eio(seg(t, 52.6, 56)), s = sSquish(t)
 shot(56.0, 60.0, 'soft', t => { const q = SQ.position, k = eio(seg(t, 56, 60)); return { pos: q.clone().add(V(.05, lerp(.95, .7, k), lerp(1.6, 1.15, k))), look: q.clone().add(V(0, .16, 0)), fov: 38, focus: lerp(1.85, 1.35, k), aper: 7 }; });
 // 60–65 fixing the city
 shot(60.0, 63.3, 'sign', t => ({ pos: SIGN.clone().add(V(.25, 1.65, -4.3)), look: SIGN.clone().add(V(0, 1.65, 0)), fov: 40, focus: 4.3, aper: 2.5 }));
-shot(63.3, 65.0, 'board2', t => ({ pos: BB.clone().add(V(2, -5, -14)), look: BB.clone().add(V(0, -.5, 0)), fov: 44, focus: 14, aper: 1.5 }));
+shot(63.3, 65.0, 'board2', t => ({ ...BBFULL(), fov: 58, focus: 26.5, aper: .6 }));
 // 65–72 next morning, the loop
 shot(65.0, 71.0, 'morning', t => { const s = sqv(t); return { pos: PX(s + 6.5, 0, 2.6), look: PX(s - .6, .2, .2), fov: 46, focus: 6.8, aper: 2 }; });
 shot(71.0, 72.1, 'loopecu', t => { const s = sFlip(t); return { pos: PR(s + 1.3, .65, 1.25), look: PR(s, 1.25, .5), fov: 38, focus: 1.5, aper: 6 }; });
@@ -435,6 +449,8 @@ function setScene(t) {
   offNow = offAt(t); offRider = offNow; placeSteps();
   const danger = ss(seg(t, 30.6, 31.4)) * (1 - ss(seg(t, 48.2, 49.6)));
   const morning = ss(seg(t, 64.6, 65.4));
+  const flash0 = t < 2.4 ? ss(seg(t, .35, .7)) * (1 - ss(seg(t, 2.1, 2.3))) * (.65 + .35 * Math.sin(t * 9)) : 0;   // the gap flares by Duke in the opening
+  const slitK = ss(seg(t, 28.5, 28.9)) * (1 - ss(seg(t, 30.1, 30.5)));
   // —— Duke ——
   const tD = (t >= T.frz0 && t < T.frz1) ? T.frz0 : t;
   let dS = sDuke(tD), dX = 1.15, dYaw = 0, dSq = 1, dLean = 0, dRoll = 0, dVis = !(t >= 15 && t < 21.4), dEyes = { lid: .75, lx: .5 }, monoAt = null, laceEnd = null, aglEnd = true;
@@ -496,7 +512,7 @@ function setScene(t) {
     if (t > T.lean) { x = lerp(0, 1.1, ss(seg(t, T.lean, T.lean + .6))); sRoll = .15 * ss(seg(t, T.lean, T.lean + .6)); }
     if (t > T.giggle && t < T.squeeze + .4) { sSq += .05 * Math.sin(t * 40); sEyes = { lid: .65, low: .5 }; x = 1.1 - .12 * Math.abs(Math.sin(t * 6)); }   // the bristles push him back; he giggles
     if (t > T.squeeze) { const k = ss(seg(t, T.squeeze, T.squeeze + .9)); x = lerp(1.1, 1.42, k); sYaw = lerp(0, Math.PI / 2, k); sRoll = 0; sLean = .12 * k; toe = 1 + .2 * k; sEyes = { lid: .55 * (1 - k), ly: -.2 }; }
-    if (t > T.bite) { squished = true; const k = ei(seg(t, T.bite, T.bite + .15)), k2 = ss(seg(t, T.bite2, T.bite2 + .3)); toe = 1.2 + .45 * k + .35 * k2 + .03 * Math.sin(t * 30); x = 1.42 + .05 * k2; sLean = .12 + .15 * k; sEyes = { lid: 0, pup: .45, ly: .1, lx: -.3 }; sTear = t > 31.8; sSq = 1 - .08 * Math.sin(t * 22) * danger; }
+    if (t > T.bite) { squished = true; const k = ei(seg(t, T.bite, T.bite + .15)), k2 = ss(seg(t, T.bite2, T.bite2 + .3)); toe = 1.2 + .45 * k + .35 * k2 + .4 * ss(seg(t, 35.15, 35.95)) + .03 * Math.sin(t * 30); x = 1.42 + .05 * k2; sLean = .12 + .15 * k; sEyes = { lid: 0, pup: .45, ly: .1, lx: -.3 }; sTear = t > 31.8; sSq = 1 - .08 * Math.sin(t * 22) * danger; }
     if (t > T.pull) { const k = ss(seg(t, T.pull, T.sploink)); toe = lerp(toe, 1.9, k) + .05 * Math.sin(t * 25); x -= .2 * k; }
     sPos = PR(s, x); if (t > T.hop && t < T.hop + .7) sPos.y += Math.sin(seg(t, T.hop, T.hop + .7) * Math.PI) * .7;
     if (t > T.sploink) { // fires out, bounces on Duke's toe, lands in Mom's lace loop
@@ -536,29 +552,33 @@ function setScene(t) {
   if (t < 15) { fluff.push({ sd: 1, s: dS ?? 0, w: .6, amt: t > T.rub2 && t < T.pat ? 1 : t > T.pat && t < T.pat + .3 ? .2 : .25 + .1 * Math.sin(t * 7.5) }); }
   else if (t < T.turn) fluff.push({ sd: 1, s: sDuke(t), w: .6, amt: .25 });
   if (t > T.lean && t < T.land) { const s = sSquish(t); fluff.push({ sd: 1, s, w: .7, amt: t < T.squeeze ? .9 : t < T.bite ? .6 : t < 44.2 ? 1 + .3 * Math.sin(t * 30) : .4 }); }
-  if (t > 28.7 && t < 30.1) fluff.push({ sd: 1, s: sSquish(t) + 1.0, w: .5, amt: 1.4 * ss(seg(t, 28.8, 29.2)) });
+  if (t > 28.4 && t < 30.2) fluff.push({ sd: 1, s: sSquish(t) + 1.0, w: .9, amt: 1.4 * ss(seg(t, 28.5, 28.9)) });
   if (t > T.truth1 && t < T.morning) fluff.push({ sd: 1, s: sSquish(t), w: 2, amt: -.15 * ss(seg(t, 50.5, 52)) });
   if (t > T.flip) { const s = sFlip(t); fluff.push({ sd: 1, s, w: .6, amt: .5 + .3 * Math.sin(t * 8) }); }
   for (const c of CR) if (c.esc && c.rub && t < T.morning) fluff.push({ sd: Math.sign(c.x || 1), s: stepS(c.i % NSTEP), w: .5, amt: .3 });
-  placeBristles(t);
+  placeBristles(t, S.cam(t));
   // —— the flip-flop ——
   FLIP.visible = t > T.flip - .6;
   if (FLIP.visible) { const s = sFlip(t), k = seg(t, T.flip - .6, T.flip); let p = t < T.flip ? LV(PX(COMB_BOT - 1.2, 1.0), PX(s, 1.15), k).add(V(0, Math.sin(k * Math.PI) * .4, 0)) : PR(s, 1.25 + Math.sin(t * 8) * .05, .4);
     FLIP.position.copy(p); FLIP.rotation.set(0, 0, t > T.flip ? -.1 + Math.sin(t * 8) * .1 : 0); flipHead.rotation.set(0, 0, 0); }
   // —— the crowd ——
-  const mood = { hide: t < 15 ? [sDuke(t) - 2.2, sDuke(t) + 1.6] : [sqv(t) - 2.5, sqv(t) + 5], center: morning };
+  const midK = t > 53.0 && t < T.morning ? ss(seg(t, 53.4, 54.6)) : 0;
+  const mood = { hide: t < 15 ? [sDuke(t) - 2.2, sDuke(t) + 1.6] : [sqv(t) - 2.5, sqv(t) + 5], center: Math.max(morning, midK), shuffle: t > 53.3 && t < 54.7 ? seg(t, 53.4, 54.6) : 0 };
   if (t > T.stop && t < T.stop + .9) { const k = t - T.stop; mood.squash = c => 1 - .35 * Math.exp(-k * 5) * Math.cos(k * 16); }
   if (t > T.stare && t < 72) { mood.look = t < T.cam ? FLIP.position : camera.position; mood.lookK = 1; }
   if (t >= T.morning) mood.hide = [sqv(t) - .3, sqv(t) + 2.2];
-  if (t > 30 && t < 65) mood.hide = [sqv(t) - 2.5, sqv(t) + 5];
+  if (t > 30 && t < 65) mood.hide = t > T.truth1 - .6 && t < 56 ? [sqv(t) - .3, sqv(t) + 4.2] : [sqv(t) - 2.5, sqv(t) + 5];
   placeCrowd(t, mood);
   // —— gap breathing, alarm, button ——
-  for (const g of gapGlow) g.g.material.opacity = (.12 + .1 * Math.sin(t * 2 + g.s)) * (1 + 6 * Math.max(danger, ss(seg(t, 28.9, 29.4)) * (1 - ss(seg(t, 30.0, 30.4)))) * (1 + 1.5 * ss(seg(t, 28.9, 29.4)) * (t < 30.4 ? 1 : 0) * Math.max(0, 1 - Math.abs(g.s - sSquish(t) - 1.0) / 1.5))) * (t > T.stop && t < T.morning ? .4 : 1);
+  for (const g of gapGlow) g.g.material.opacity = Math.min(1, (.12 + .1 * Math.sin(t * 2 + g.s)) * (1 + 6 * Math.max(danger, slitK)) * (1 + 1.5 * slitK * Math.max(0, 1 - Math.abs(g.s - (sSquish(t) ?? 0) - 1.0) / 1.5)) * (t > T.stop && t < T.morning ? .4 : 1)
+    + (g.sd > 0 ? 1 : 0) * flash0 * .9 * Math.max(0, 1 - Math.abs(g.s - sDuke(t) + .2) / 1.6));
+  gapMat.color.set('#1a0503').lerp(new THREE.Color('#b01a08'), Math.max(slitK, danger * .75, flash0 * .7));
   button.position.y = BTN.y + .75 - (t > T.button ? .06 * Math.exp(-(t - T.button) * 3) + .03 : 0);
   alarm.position.copy(BTN.clone().add(V(Math.cos(t * 6) * 3, 2.2, Math.sin(t * 6) * 3)));
-  alarm.intensity = danger * (t < T.stop ? 25 : 8) * (.5 + .5 * Math.sin(t * 12));
+  alarm.intensity = danger * ss(seg(t, 34.8, 35.6)) * (t < T.stop ? 25 : 8) * (.5 + .5 * Math.sin(t * 12));   // no red on the bristles while the text says they aren't the danger
   alarmLamp.material.color.set(danger > .05 ? (Math.sin(t * 12) > 0 ? '#ff3a1a' : '#5a0a05') : '#5a0a05');
-  if (squished) { gapLight.position.copy(PX(sSquish(t), HALF + .02, -.2)); gapLight.intensity = 2.2 * danger; } else gapLight.intensity = 0;
+  gapLight.distance = .9;
+  if (squished) { gapLight.position.copy(PX(sSquish(t), HALF + .02, -.25)); gapLight.intensity = 2.2 * danger; } else if (flash0 > 0) { gapLight.position.copy(PX(sDuke(t) - .2, HALF + .02, -.1)); gapLight.intensity = 2.5 * flash0; } else gapLight.intensity = 0;
   // —— light & colour: honey morning → steel blue + red sweep → warm → bright ——
   const cool = danger;
   sun.color.set('#ffd9a0').lerp(new THREE.Color('#7f9cc9'), cool * .8); sun.intensity = lerp(1.7, .9, cool) + morning * .4;
@@ -574,7 +594,7 @@ function setScene(t) {
   { const k = seg(t, T.tear, T.tear + .7); poster.rotation.set(-k * 2.2, Math.PI, k * .8); poster.position.copy(SIGN.clone().add(V(-k * 1.2, 1.555 + k * 1.4 - k * k * 2.2, -.1 - k * 1.5))); poster.visible = k < 1; }
   // sun & shadow follow the subject
   const focusP = S.cam(t).look; sun.target.position.copy(focusP); sun.position.copy(focusP).add(V(-3, 9, -4)); sun.target.updateMatrixWorld();
-  const big = ['crane', 'stopwide', 'board2', 'ots', 'bill', 'sign'].includes(S.name); Object.assign(sun.shadow.camera, big ? { left: -14, right: 14, top: 14, bottom: -14 } : { left: -4, right: 4, top: 4, bottom: -4 }); sun.shadow.camera.updateProjectionMatrix();
+  const big = ['line', 'stopwide', 'board2', 'ots', 'bill', 'sign', 'mom'].includes(S.name); Object.assign(sun.shadow.camera, big ? { left: -14, right: 14, top: 14, bottom: -14 } : { left: -4, right: 4, top: 4, bottom: -4 }); sun.shadow.camera.updateProjectionMatrix();
   return S;
 }
 
@@ -597,7 +617,7 @@ function stamp(t) {   // a red rubber stamp slammed down + a red arrow at the br
 }
 function drawTexts(t) {
   texts = []; stamp(t);
-  textBox(["YOU'VE BEEN USING", 'THESE WRONG.'], t, 0.0, T.frz0 - .02, 330, 92, '#ffffff', false);
+  textBox(["YOU'VE BEEN USING", 'THESE WRONG.'], t, -1, T.frz0 - .02, 330, 92, '#ffffff', false);
   textBox(["THE BRUSHES AREN'T", 'THE DANGER.'], t, 31.7, 35.0, 360, 80);
   textBox(['THE GAP IS.'], t, 32.6, 35.0, 520, 96, '#ff5a3d');
   textBox(["ESCALATOR BRUSHES", "AREN'T FOR", "SHINING SHOES."], t, T.truth1, T.truth2 - .1, 520, 82);
