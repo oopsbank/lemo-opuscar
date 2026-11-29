@@ -5,7 +5,7 @@
 # scratch kills it (16.7) → silence through the tears and WRONG → the channel's "Actually…" sting (20.95) → a curious marimba bed →
 # Gus's bassoon "hm?" → the fair test → a drum roll (in mix.py) under the slide that stops dead at the THUD → a little fanfare → a light
 # marimba/harp bed under the explanation, glock shimmer on the x-ray, a drooping bassoon and a xylophone snap for "1 month later" →
-# no music for the answer (44.55–50.35) → the tuba lumbers in with the giant bag → silence for "greedy" (the rimshot is foley) →
+# no music for the answer (44.55–50.0) → the tuba lumbers in with the giant bag → silence for "greedy" (the rimshot is foley) →
 # the party tune again (55.25), mellow, cut by the pop. mix.py also drops it for 0.25 s before every hit.
 # Writes $OUT/score.wav. Run with LIB=<library root> OUT=<folder>.
 import os, sys, json
@@ -108,12 +108,12 @@ for k, t in enumerate(np.arange(35.15, 41.55, B)):
 for k, p in enumerate(['G5', 'C6', 'E6', 'G6', 'C7', 'E7']): n(38.6 + k * .08, 'glockenspiel', p, .8, .3, .3)
 n(38.6, 'vibraphone_bowed', 'C5', 2.5, .3, 0); n(38.6, 'vibraphone_bowed', 'G5', 2.5, .26, .2)
 for k, p in enumerate(['C5', 'D5', 'E5', 'G5', 'A5', 'C6']): n(41.6 + k * .05, 'harp', p, .5, .26, .2)   # "1 month later"
-n(41.95, 'bassoon', 'Ab3', .25, .5, -.1); n(42.25, 'bassoon', 'G3', .25, .5, -.1); n(42.55, 'bassoon', 'Gb3', .5, .5, -.1)   # the rubbery chip droops
+n(42.5, 'bassoon', 'Ab3', .25, .5, -.1); n(42.8, 'bassoon', 'G3', .25, .5, -.1); n(43.1, 'bassoon', 'Gb3', .5, .5, -.1)   # the AIR chip tastes stale: a sour droop
 for k, p in enumerate(['G5', 'C6', 'E6', 'G6']): n(44.12 + k * .06, 'xylophone', p, .2, .34, .2)   # SNAP: crunchy
-# —— 44.55–50.35: no music (the answer: birds and a breeze only) ——
-# —— 50.35–52.8: the tuba lumbers in with the giant bag ——
-melody(50.45, [('C2', 1), ('G1', 1), ('C2', 1), ('E2', 1)], 'tuba_stac', .6, 0, .35)
-for t in np.arange(50.45, 52.7, B): n(t + B / 2, 'woodblock', 'a', None, .2, .3)
+# —— 44.55–50.0: no music (the answer: birds and a breeze only) ——
+# —— 50.0–52.8: the tuba lumbers in with the giant bag ——
+melody(50.1, [('C2', 1), ('G1', 1), ('C2', 1), ('E2', 1)], 'tuba_stac', .6, 0, .35)
+for t in np.arange(50.1, 52.7, B): n(t + B / 2, 'woodblock', 'a', None, .2, .3)
 # —— 52.8–55.25: silence for "greedy" (the rimshot is foley) ——
 # —— 55.25–60: the party tune again; mellow under the pillow; no cadence: cut by the pop (59.6) ——
 uke(55.25, 59.6, ['C', 'Am', 'F', 'G7'], .46)
@@ -132,7 +132,7 @@ cut(1.5, 3.0)        # inside the bag
 cut(11.1, 11.4)      # the crack insert
 cut(16.7, 20.75)     # the scratch kills the party tune; silence through WRONG
 cut(32.83, 33.3)     # the dead stop at the THUD
-cut(44.55, 50.35)    # the answer
+cut(44.55, 50.0)     # the answer
 cut(52.8, 55.25)     # greedy
 cut(59.6, DUR + .3)  # the loop cut: no tail
 os.makedirs(OUT, exist_ok=True)

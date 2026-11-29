@@ -200,9 +200,10 @@ function cu(card, at, d, fov, f = .33, dir = V(0, 0, 1), o = {}) {
 // —— shots (story.json dur 60.0). T holds each shot's start; shot bodies run on their own local time u ——
 const T = { hook: 0, inside: 1.5, scam: 3.0, fork: 5.1, jump: 6.05, roll: 7.0, box: 7.95, steps: 10.55, crack1: 11.1, path: 11.4, chips: 12.5, sand: 14.7, cry: 16.7,
   wrong: 18.8, nana: 20.8, pillow: 22.6, huh: 24.8, test: 26.6, slide: 31.0, land: 32.55, bowls: 35.15, crunch: 36.35, xray: 38.2, proof: 41.6, answer: 44.55,
-  giant: 50.35, greedy: 52.8, party: 55.2, rest: 57.1, end: 60.0 };
+  giant: 50.0, greedy: 52.8, party: 55.2, rest: 57.1, end: 60.0 };
 const hookPose = (k, tc) => ({ lh: [-38, -96], rh: [38, -96], bendL: 14, bendR: -14, brows: 'shock', squint: k < .4, mouth: 'o', open: .9, look: [0, .8],
-  lean: -.06 * Math.exp(-k * 5) * Math.cos(k * 16), stache: [0, -6 * Math.exp(-k * 3), .14 * Math.sin(k * 40) * Math.exp(-k * 3)], hatLift: 10 * Math.exp(-k * 3.5), hatRot: -.22 * Math.exp(-k * 3.5), ...(talk('gus', tc) ?? {}) });
+  lean: -.06 * Math.exp(-k * 5) * Math.cos(k * 16), stache: [0, -6 * Math.exp(-k * 3), .14 * Math.sin(k * 40) * Math.exp(-k * 3)], hatLift: 24 * Math.exp(-k * 3), hatRot: -.3 * Math.exp(-k * 3), ...(talk('gus', tc) ?? {}) });
+function blastCrumbs(k) { const m = bagPt(BAG, 0, .13, 0), d = handWorld(gus, [0, -146], .1).sub(m).normalize(); burstCrumbs(600, 36, m, d, k, 0, 1.7, 1.2, 1.5); }   // the blast throws crumbs into his face
 function heldBag(B, st) { showBag(B, camRel(.02, -.29, -.98), camDir(0, .8, -.6), camDir(0, .55, .83), st); }   // close to the lens, low in frame, its mouth tipped toward Gus's face
 const W_STEP = { z0: -5.3, v: 2.65 };           // the wagon on the porch steps: z = z0 + v·u
 const crackShot = (k0, k1, crumbs) => ({ loc: 'IN',
@@ -215,14 +216,14 @@ const SHOTS = [
   // 1 · the air hits him in the face (frame 0: the rip)
   { t0: T.hook, t1: T.inside, name: 'hook',
     cam: u => ({ ...hookCam, pos: hookCam.pos.clone().add(V(0, -.02 * Math.exp(-u * 7), .1 * Math.exp(-u * 7))).add(shake(u, .012 * Math.exp(-u * 4) + .002)) }),
-    set(u, tc) { put(gus, G0, hookPose(u + .04, tc)); heldBag(BAG, { puff: lerp(.85, .5, ss(u / .9)), open: 1 }); } },
+    set(u, tc) { put(gus, G0, hookPose(u + .04, tc)); heldBag(BAG, { puff: lerp(.85, .5, ss(u / .9)), open: 1 }); blastCrumbs(u + .04); } },
   // 2 · inside the bag: the back wall is the floor, a little island of six chips on it; Gus's giant eye at the far end (30 mm: vertical FOV 48°)
   { t0: T.inside, t1: T.scam, name: 'inside', loc: 'IN',
-    cam: u => ({ pos: IN0.clone().add(V(0, -1.0 + .05 * ss(u / 1.5), .05)), look: IN0.clone().add(V(0, 1.2, -.12)), up: V(0, 0, 1), fov: 48, focus: 1.4, aper: .5 }),
+    cam: u => ({ pos: IN0.clone().add(V(0, -1.0 + .05 * ss(u / 1.5), .05)), look: IN0.clone().add(V(0, 1.2, -.12)), up: V(0, 0, 1), fov: 48, focus: 1.4, aper: .5 }),   // (further back leaves the bag)
     set(u, tc) { showBag(INNER, IN0, V(0, 1, 0), V(0, 0, 1), { puff: 1, open: 1.7 });
       CHB.forEach((c, i) => { c.visible = true; c.crack(0); c.scale.setScalar(.5); const x = (i % 3 - 1) * .22 + (hash(i) - .5) * .06, y = .22 + Math.floor(i / 3) * .2 + (hash(i * 3) - .5) * .05;
         c.position.copy(IN0).add(V(x, y, -innerT(y) + .04 + i * .005)); c.rotation.set(hash(i) * .4 - .2, hash(i * 5) * .4 - .2, i * 1.1); });
-      EYE.visible = true; EYE.position.copy(IN0).add(V(0, 1.75, 0)); EYE.up.set(0, 0, 1); EYE.lookAt(camera.position); EYE.scale.setScalar(1 + .02 * Math.sin(u * 3));
+      EYE.visible = true; EYE.position.copy(IN0).add(V(0, 1.75, 0)); EYE.up.set(0, 0, 1); EYE.lookAt(camera.position); EYE.scale.setScalar(.55 * (1 + .02 * Math.sin(u * 3)));   // his whole face peering in, not one giant eye
       inLight.intensity = 2.5; inLight.position.copy(IN0).add(V(0, .9, 0));
       const k = u - .45; if (k > 0) { const f = Math.min(1, k / .45), y = lerp(1.0, .3, f * f); CRU.place(0, IN0.clone().add(V(.06, y, lerp(-.05, -innerT(.3) + .07, f * f))), 8, k * 6); } } },
   // 3 · "It's a scam! I'll fix it." — the party wide that sets everyone up: the twins on the bench, Dad with his tongs, the DJ in headphones, Auntie filming
@@ -239,7 +240,7 @@ const SHOTS = [
       put(auntie, V(1.35, 0, -1.9), { armsFront: true, lh: [-12, -118], rh: [18, -132], rprop: { kind: 'phone', rec: true }, brows: 'up', mouth: 'smile', look: [-.6, 0] }); } },
   // 4a · the fork: PFFFT
   { t0: T.fork, t1: T.jump, name: 'fork',
-    cam: u => { const z = eo(seg(u, .17, .24)); return { pos: V(1.31, .5, .92), look: V(1.3, .04, .12), fov: lerp(46, 41, z), focus: .9, aper: 4 }; },
+    cam: u => { const z = eo(seg(u, .17, .24)); return { pos: V(1.31, .5, .92), look: V(1.3, .03, .26), fov: lerp(46, 41, z), focus: .9, aper: 4 }; },   // the bag sits above the caption band ("Out with the air!" runs to 5.95)
     set(u, tc) { const stab = ss(seg(u, .05, .17)), out = ss(seg(u, .2, .55));
       showBag(MB[0], M4.clone().add(V(0, .004 + .068 * (1 - out), 0)), V(-1, 0, .12), V(0, 1, 0), { puff: 1 - out, squash: -.15 * Math.sin(Math.PI * seg(u, .2, .4)) });
       put(gus, V(1.3, -.48, -.75), { lh: [-34, -96], brows: 'angry', mouth: out > .5 ? 'grin' : 'teeth', open: .5, look: [-.1, .9], lean: .06 * stab });
@@ -357,7 +358,7 @@ const SHOTS = [
       const m = handWorld(gus, [0, -128], .06); for (let i = 0; i < 8; i++) { const ph = (tc * .9 + i / 8) % 1, p = m.clone().add(V((hash(i) - .5) * .12, -ph * ph * 1.3, .02)); CRU.place(i, p, 1.4, tc * 4 + i); } } },
   // 14 · a fair test: two fresh puffy bags at the top of the slide; Nana squeezes the air out of one on camera (PFFFT), tags them, asks the question
   { t0: T.test, t1: T.slide, name: 'test',
-    cam: u => { const k = ss(seg(u, .35, .65)); return { pos: LV(V(-2.58, 1.3, .45), V(-2.6, 1.86, -.82), k), look: LV(V(-2.6, 1.95, -2.1), V(-2.6, 1.4, -2.02), k), fov: lerp(40, 42, k), focus: lerp(2.55, 1.28, k), aper: 4 }; },
+    cam: u => { const k = ss(seg(u, 1.25, 1.55)); return { pos: LV(V(-2.58, 1.3, .45), V(-2.6, 1.86, -.82), k), look: LV(V(-2.6, 1.95, -2.1), V(-2.6, 1.4, -2.02), k), fov: lerp(40, 42, k), focus: lerp(2.55, 1.28, k), aper: 4 }; },   // the squeeze in the wide (Nana seen pressing), then the push-in
     set(u, tc) { const sq = ss(seg(u, .6, 1.2));
       slideBags(.02, sq);
       put(nana, V(-2.6, 1.45, -2.4), { brows: u > .6 && u < 1.3 ? 'angry' : 'up', mouth: u > .6 && u < 1.3 ? 'teeth' : 'smile', look: [0, .4], lean: .04 + .06 * Math.sin(Math.PI * seg(u, .6, 1.2)), ...(talk('nana', tc) ?? {}) });
@@ -384,31 +385,53 @@ const SHOTS = [
   { t0: T.xray, t1: T.proof, name: 'xray',
     cam: u => { const r = ss(seg(u, 0, 3.4));
       return { pos: V(.4, 1.86 - .02 * r, -1.55 - .07 * r), look: XB.clone().add(V(0, -.095, 0)), fov: 42 - 2 * r, focus: .88 - .07 * r, aper: 3 }; },
-    set(u, tc) { const xr = ss(seg(u, .4, .7)) * (1 - ss(seg(u, 2.95, 3.25))), lift = 1 - ss(seg(u, 0, .4));
-      put(nana, NANA_T.clone().add(V(0, -.18, 0)), { armsFront: true, lh: [-14, -206 + 28 * lift], rh: [14, -206 + 28 * lift], bendL: 16, bendR: -16, brows: 'up', mouth: 'smile', look: [0, -.8], ...(talk('nana', tc) ?? {}) });   // sunk 18 cm (her feet are never in frame): only the top of her head shows
+    set(u, tc) { const xr = ss(seg(u, .4, .7)) * (1 - ss(seg(u, 3.05, 3.35))), lift = 1 - ss(seg(u, 0, .3));
+      put(nana, NANA_T.clone().add(V(0, -.46, 0)), { armsFront: true, lh: [-14, -237 + 28 * lift], rh: [14, -237 + 28 * lift], bendL: 16, bendR: -16, brows: 'up', mouth: 'smile', look: [0, -.8], ...(talk('nana', tc) ?? {}) });   // sunk 46 cm (her feet are never in frame): only her arms come up into the shot
+      for (const o of Y.bunting) o.visible = false;   // nothing crosses the bag
       showBag(NBAG, XB.clone().add(V(0, -.25 * lift, 0)), V(0, 1, .12), V(0, -.1, 1), { puff: 1, xray: xr });
       NBAG.group.traverse(o => { if (o.isMesh) o.castShadow = xr <= 0; });
       CH.slice(0, 7).forEach((c, i) => { if (xr <= 0) { c.visible = false; return; } c.visible = true; c.crack(0); c.scale.setScalar(1);
         c.position.copy(bagPt(NBAG, (hash(i) - .5) * .11, (i / 6 - .5) * .17 + Math.sin(tc * 2 + i) * .006, (hash(i * 3) - .5) * .05)); c.rotation.set(tc * .4 + i, i * 1.3, tc * .3 + i * .7); }); } },
-  // 18 · the proof that it keeps chips crunchy: 1 MONTH LATER, on Gus's porch table. The chip from the bag left open bends like rubber;
-  //      the one from the gas bag snaps (CRUNCH)
+  // 18 · the gas is the only difference: 1 MONTH LATER, two sealed bags on Gus's porch table, AIR (normal air) and NITROGEN, both just opened.
+  //      A chip out of the AIR bag: he bites, chews, a sour face and a green stale whiff. A chip out of the NITROGEN bag: CRUNCH, crumbs, a grin.
   { t0: T.proof, t1: T.answer, name: 'proof',
     cam: u => ({ pos: LV(V(3.85, 1.86, -4.2), V(3.85, 1.84, -4.35), ss(u / 2.9)), look: V(3.85, 1.66, -6.2), fov: 44, focus: 2.0, aper: 4 }),
-    set(u, tc) { const bend = ss(seg(u, .3, 1.15)), up2 = ss(seg(u, 1.9, 2.25)), snap = u > 2.45 ? 1 : 0;
-      showBag(TW[0], V(3.6, 1.226, -5.72), V(-.25, 0, 1), V(0, 1, .05), { puff: 0, open: 1, crinkle: 1 });   // the bag left open: flat, crumpled
-      showBag(PB[0], V(4.1, 1.36, -5.72), V(0, 1, 0), V(-.2, 0, 1), { puff: 1, open: 0 });                    // a sealed gas bag
-      put(gus, V(3.85, .48, -6.2), { armsFront: true, brows: snap ? 'up' : bend > .5 ? 'worried' : 'skeptic', mouth: snap ? 'grin' : bend > .5 ? 'frown' : 'flat', open: snap ? .7 : 0, squint: snap && u < 2.85, look: u < 1.75 ? [-.6, .3] : [.6, .3],
-        lh: [-26, lerp(-120, -128, bend)], lprop: { kind: 'chip', limp: bend, stink: ss(seg(u, .5, .9)), ang: -.15 }, rh: [lerp(26, 24, up2), lerp(-112, -130, up2)], rprop: { kind: 'chip', snap: snap ? clamp((u - 2.45) / .25) : 0, ang: .15 } });
-      if (snap) burstCrumbs(400, 40, handWorld(gus, [24, -142], .2), V(.2, .5, 1), u, 2.45, .5, 1.1, 1.4); } },
+    set(u, tc) { const snap = u > 2.45 ? 1 : 0;
+      showBag(PB[0], V(3.6, 1.36, -5.72), V(0, 1, 0), V(.12, 0, 1), { puff: 1, open: 1 });    // AIR: sealed with normal air a month ago, just opened
+      showBag(PB[1], V(4.1, 1.36, -5.72), V(0, 1, 0), V(-.12, 0, 1), { puff: 1, open: 1 });   // NITROGEN
+      put(gus, V(3.85, .48, -6.2), {});
+      const LA = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+      const inA = toCard(gus, bagPt(PB[0], 0, .1, .03)), inN = toCard(gus, bagPt(PB[1], 0, .1, .03));
+      // left hand: into the AIR bag (.2–.42), the chip up to his mouth (.45–.75), a bite (.8), then away from his face to show it (1.05–1.35)
+      const lh = u < .45 ? LA([-30, -96], inA, ss(seg(u, .2, .42))) : u < 1.05 ? LA(inA, [-12, -128], ss(seg(u, .45, .75))) : LA([-12, -128], [-30, -118], ss(seg(u, 1.05, 1.35)));
+      // right hand: into the NITROGEN bag (1.6–1.82), the chip up to his mouth (1.85–2.2), CRUNCH at 2.45
+      const rh = u < 1.85 ? LA([30, -96], inN, ss(seg(u, 1.6, 1.82))) : LA(inN, [12, -130], ss(seg(u, 1.85, 2.2)));
+      const bleh = u > 1.0 && u < 1.75, chew = u > .8 && u < 1.0;
+      gus.pose = { armsFront: true, lh, rh,
+        lprop: u > .44 ? { kind: 'chip', stale: true, bite: u > .8, stink: ss(seg(u, .95, 1.3)), ang: -.15 } : null,
+        rprop: u > 1.84 ? { kind: 'chip', snap: snap ? clamp((u - 2.45) / .25) : 0, ang: .15 } : null,
+        brows: snap ? 'up' : bleh ? 'angry' : 'skeptic', mouth: snap ? 'grin' : bleh ? 'wobble' : chew ? 'flat' : 'flat', open: snap ? .7 : 0, wob: tc * 30,
+        squint: (snap && u < 2.85) || bleh, tilt: bleh ? -.1 : 0, bob: chew ? Math.sin(u * 60) * 1.5 : 0, look: u < 1.55 ? [-.6, .4] : [.6, .4] };
+      if (snap) burstCrumbs(400, 40, handWorld(gus, [14, -136], .2), V(.2, .5, 1), u, 2.45, .5, 1.1, 1.4); } },
   // 19 · THE ANSWER, on the proof: Nana behind the table, the two bowls in front of her (crumbs | whole chips), the puffed bag tucked
   //      under her arm beside her face (never over her mouth), her other hand open toward the bowls.
   //      Locked off, no music; one sentence said slowly, then a still 1.8 s hold
   { t0: T.answer, t1: T.giant, name: 'answer',
     cam: u => ({ pos: V(.4, 1.18, -.55), look: V(.4, 1.05, -2.4), fov: 42, focus: 2.2, aper: 4, still: true }),
-    set(u, tc) { const t = T.answer + u;
-      put(nana, NANA_T, { armsFront: true, lh: [-44, -104], rh: [30, -86], bendL: -14, bendR: 10, brows: 'neutral', mouth: 'smile', look: [0, 0], blink: t < 48.55 ? blink(tc, 2) : 0, ...(talk('nana', tc) ?? {}) });
-      showBag(NBAG, handWorld(nana, [-34, -114], .15), V(-.08, 1, 0), V(.12, 0, 1), { puff: 1 }, .9);
-      resultBowls(1); } },
+    set(u, tc) { const t = T.answer + u, BS = 1.3, LA = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+      // the result bowls slid to the table's front edge and shown big: fine crumbs in teal | big whole chips in pink
+      const BL = V(.25, .763, -1.8), BR = V(.55, .763, -1.8);
+      for (const [k, P] of [[1, BL], [2, BR]]) { BWL[k].visible = true; BWL[k].position.copy(P); BWL[k].scale.setScalar(BS); }
+      HEAP[1].visible = true; HEAP[1].position.copy(BL).add(V(0, .012 * BS, 0)); HEAP[1].scale.set(BS, .8 * BS, BS);
+      for (let i = 0; i < 70; i++) { const a = i * 2.4, r = .092 * Math.sqrt(hash(i * 1.7)), h = .075 * .8 * BS * Math.sqrt(Math.max(0, 1 - (r / .0975) ** 2));   // loose crumbs on the heap: it reads as crumbs, not a dome
+        CRU.place(300 + i, BL.clone().add(V(Math.cos(a) * r, .012 * BS + h + .002, Math.sin(a) * r * .9)), 1.2 + hash(i * 3.3) * .8, i * 1.3); }
+      chipsInBowl(CH.slice(7, 15), BR.clone().add(V(0, .03, 0)), .07 * BS, 1); CH.slice(7, 15).forEach(c => c.scale.setScalar(1.3));
+      // on "protects" she takes one whole chip out of the pink bowl and holds it up beside her face
+      const reach = ss(seg(u, .05, .3)), lift = ss(seg(u, .4, .8)), inB = toCardScreen(nana, BR.clone().add(V(0, .09, 0)));
+      if (u > .4) CH[14].visible = false;
+      put(nana, NANA_T, { armsFront: true, lh: [-44, -104], rh: u < .4 ? LA([30, -86], inB, reach) : LA(inB, [38, -150], lift), bendL: -14, bendR: 10,
+        rprop: u > .38 ? { kind: 'chip', ang: .25 } : null, brows: 'neutral', mouth: 'smile', look: [0, 0], blink: t < 48.55 ? blink(tc, 2) : 0, ...(talk('nana', tc) ?? {}) });
+      showBag(NBAG, handWorld(nana, [-34, -114], .15), V(-.08, 1, 0), V(.12, 0, 1), { puff: 1 }, .9); } },
   // 20 · "Why is this one so big?": a giant bag, three chips rattling inside
   { t0: T.giant, t1: T.greedy, name: 'giant',
     cam: u => ({ pos: LV(V(.85, 1.35, 3.1), V(.95, 1.45, 4.1), ss(u / 2.45)), look: V(.95, 1.12, .0), fov: 46, focus: 3.5, aper: 5 }),
@@ -457,7 +480,7 @@ const SHOTS = [
         // the pillow under his head rides up into his arms as he sits up
         const pil = G0.clone().add(V(-.44, .6, -.13));
         showBag(BAG, LV(pil, camRel(.02, -.29, -.98), hb), LV(V(0, 1, -.5).normalize(), camDir(0, .8, -.6), hb).normalize(), LV(V(0, .45, .9).normalize(), camDir(0, .55, .83), hb).normalize(), { puff: 1, open: 0, squash: .1 + .35 * hug }); }
-      else { put(gus, G0.clone().add(V(0, -.12, .06)), hookPose(kp, tc)); heldBag(BAG, { puff: lerp(.85, .7, ss(kp / .4)), open: 1 }); } } },
+      else { put(gus, G0.clone().add(V(0, -.12, .06)), hookPose(kp, tc)); heldBag(BAG, { puff: lerp(.85, .7, ss(kp / .4)), open: 1 }); blastCrumbs(kp); } } },
 ];
 // the table glares at Gus (shot 10, a freeze); in shot 11 they turn to Nana
 function tableGlare(o = {}) {
@@ -548,10 +571,11 @@ function reset(t, S) {
   for (const c of cards) { c.visible = false; c.pose = {}; c.glow = 1; }
   for (const B of BAGS) { B.group.visible = false; B.set({ puff: 1 }); }
   SLABS.forEach(m => m.visible = false); CH.forEach(c => c.visible = false); CHB.forEach(c => c.visible = false);
-  CRU.hideAll(); HEAP.forEach(h => h.visible = false); BWL.forEach(b => b.visible = false);
+  CRU.hideAll(); HEAP.forEach(h => h.visible = false); BWL.forEach(b => { b.visible = false; b.scale.setScalar(1); });
   LB.visible = WG.visible = RP.visible = EYE.visible = BOXFLOOR.visible = FORK.visible = false; inLight.intensity = 0; inLight.position.copy(IN0).add(V(0, 1.0, 0));
   PUFF.forEach(s => { s.visible = false; s.material.opacity = 0; s.material.color.set('#f0d8a0'); });
   for (const f of Y.flames) f.visible = true;
+  for (const o of Y.bunting) o.visible = true;
   beam.intensity = 0;
   keepRed.uniforms.amt.value = S.grey ?? 0;
   const gold = S.gold ?? 0; L.sun.color.set(gold ? '#ffc890' : '#ffd8a8'); L.sun.intensity = gold ? 3.2 : 3.0;
@@ -576,7 +600,7 @@ function headline(t, until = 1.5) {   // HALF (white) AIR?! (yellow), one line
 function pow(txt, x, y, t, t0, dur, col = '#ffd84a', rot = -.12, size = 120) {
   const k = t - t0; if (k < 0 || k > dur) return;
   const sc = k < .1 ? lerp(1.5, 1, ei(k / .1)) : 1 + .03 * Math.sin(k * 30);
-  og.save(); og.translate(x, y); og.rotate(rot); og.scale(sc, sc); og.globalAlpha = Math.min(1, (dur - k) / .15);
+  og.save(); og.translate(x, y); og.rotate(rot); og.scale(sc, sc); og.globalAlpha = Math.min(1, (dur - k) / .06);
   og.font = `800 ${size}px Baloo2`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.lineWidth = size * .22; og.strokeStyle = '#1c1418'; og.strokeText(txt, 0, 0); og.fillStyle = col; og.fillText(txt, 0, 0);
   og.restore(); texts.push({ id: 'pow', text: txt });
 }
@@ -650,16 +674,18 @@ function render(t) {
   if (N === 'fork') { puffLines(bagPt(MB[0], 0, 0, .04), t - 5.3); pow('PFFFT!', W * .3, H * .23, t, 5.3, .6, '#ffffff', -.1, 116); }
   if (N === 'jump') { puffLines(bagPt(MB[1], 0, 0, .04), t - 6.3); pow('PFFFT!', W * .68, H * .23, t, 6.3, .6, '#ffffff', .1, 120); }
   if (N === 'roll') { puffLines(bagPt(MB[3], 0, 0, .04), t - 7.3, 40); pow('PFFFT!', W * .36, H * .22, t, 7.3, .6, '#ffffff', -.08, 132); }
-  if (N === 'steps') { for (const at of [10.644, 10.758, 10.871]) pow('BUMP!', W * .7, H * .25, t, at, .11, '#ffd84a', .12, 104); }
+  if (N === 'steps') { const at = [10.644, 10.758, 10.871].filter(a => a <= t).pop(); if (at !== undefined) pow('BUMP!', W * .62, H * .12, t, at, 11.08 - at, '#ffd84a', .12, 104); }   // above the twin, right of Gus
   if (N === 'crack1') pow('CRACK!', W * .5, H * .3, t, 11.14, .25, '#ffd84a', -.1, 130);
-  if (N === 'path') pow('BUMP!', W * .72, H * .22, t, 11.85, .4, '#ffd84a', .1, 110);
+  if (N === 'path') pow('BUMP!', W * .3, H * .14, t, 11.85, .45, '#ffd84a', -.1, 110);   // in the sky at the left, clear of Gus's face
   if (N === 'wrong') { stamp(t, 18.95, H * .66, 'WRONG', W * .5, .8); sweatDrop(gus, t, 19.1, 1); }
-  if (N === 'test') { puffLines(bagPt(TFLAT, 0, 0, .03), t - 27.3, 50); pow('PFFFT!', W * .3, H * .2, t, 27.3, .7, '#ffffff', -.1, 116); }
+  if (N === 'test') { puffLines(bagPt(TFLAT, 0, 0, .03), t - 27.3, 50); pow('PFFFT!', W * .25, H * .62, t, 27.3, .7, '#ffffff', -.1, 116); }   // beside the squeezed bag, clear of Nana's face in the wide
   if (N === 'test' || N === 'slide') { const a = clamp((t - 28.25) / .12); tag(bagPt(TFLAT, -.06, .1, 0), 'NO AIR', '#e8432e', a, -60); tag(bagPt(NBAG, .06, .1, 0), 'AIR', '#2f7fd8', a, 60); }
   if (N === 'land') { tag(bagPt(TFLAT, -.06, .1, 0), 'NO AIR', '#e8432e', 1, -90, -230); tag(bagPt(NBAG, .06, .1, 0), 'AIR', '#2f7fd8', 1, 90, -260);
     pow('THUD!', W * .3, H * .3, t, 32.85, .5, '#ffffff', -.12, 120); pow('BOING!', W * .7, H * .3, t, 33.35, .7, '#ffd84a', .12, 124); }
-  if (N === 'xray') { const a = clamp((t - 38.8) / .15) * (1 - clamp((t - 41.0) / .15)); if (a > 0) { const g = proj(bagPt(NBAG, .05, 0, 0)); og.save(); og.globalAlpha = a; og.strokeStyle = '#1c1418'; og.lineWidth = 6; og.beginPath(); og.moveTo(g[0], g[1]); og.lineTo(Math.min(W - 250, g[0] + 200), g[1] - 330); og.stroke(); og.restore(); label('NITROGEN', Math.min(W - 250, g[0] + 200), g[1] - 380, '#ffffff', 84, a); } }
-  if (N === 'proof') label('1 MONTH LATER', W / 2, H * .17, '#ffffff', 96, clamp((t - T.proof) / .12));
+  if (N === 'xray') { const a = clamp((t - 38.8) / .15) * (1 - clamp((t - 41.4) / .15)); if (a > 0) { const g = proj(bagPt(NBAG, .05, 0, 0)); og.save(); og.globalAlpha = a; og.strokeStyle = '#1c1418'; og.lineWidth = 6; og.beginPath(); og.moveTo(g[0], g[1]); og.lineTo(Math.min(W - 250, g[0] + 200), g[1] - 330); og.stroke(); og.restore(); label('NITROGEN', Math.min(W - 250, g[0] + 200), g[1] - 380, '#ffffff', 84, a); } }
+  if (N === 'proof') { label('1 MONTH LATER', W / 2, H * .17, '#ffffff', 96, clamp((t - T.proof) / .12));
+    const a = clamp((t - T.proof - .15) / .12), PA = bagPt(PB[0], 0, .13, 0), PN = bagPt(PB[1], 0, .13, 0), pa = proj(PA), pn = proj(PN);   // the gas is the only difference
+    tag(PA, 'AIR', '#e8432e', a, W * .27 - pa[0], H * .745 - pa[1]); tag(PN, 'NITROGEN', '#2f7fd8', a, W * .68 - pn[0], H * .745 - pn[1]); }
   if (N === 'rest') { const k = t - (T.rest + 2.5); if (k >= 0) { airBlast(bagPt(BAG, 0, .13, 0), handWorld(gus, [0, -146], .1), k); pow('PFFFT!', W * .5, H * .25, t, T.rest + 2.5, .5, '#ffffff', -.08, 140); } }
   if (QS.has('thumb')) headline(.5);
   if (!QS.has('nocap')) { const caps = STORY.caps.filter(c => c.t0 >= 3.0); drawCaps(og, caps, t, W, H); }
@@ -684,8 +710,8 @@ const EV = [
   { t: 32.85, type: 'thud', hit: 1 }, { t: 33.15, type: 'boing', p: 1, hit: 1 }, { t: 33.6, type: 'boing', p: 1.15 },
   { t: 37.45, type: 'crunch', hit: 1 },
   { t: 38.6, type: 'shimmer' },
-  { t: 41.95, type: 'bend' }, { t: 44.05, type: 'snap', hit: 1 },
-  { t: 44.55, type: 'birds', d: 5.8 },
+  { t: 41.85, type: 'rustle' }, { t: 42.4, type: 'chew' }, { t: 43.25, type: 'rustle' }, { t: 44.05, type: 'snap', hit: 1 },
+  { t: 44.55, type: 'birds', d: 5.45 },
   { t: 50.9, type: 'rattle' }, { t: 51.4, type: 'rattle' }, { t: 51.9, type: 'rattle' },
   { t: 54.98, type: 'rimshot', hit: 1 },
   { t: 55.3, type: 'blow' }, { t: 55.9, type: 'crunch' }, { t: 56.4, type: 'crunch' },

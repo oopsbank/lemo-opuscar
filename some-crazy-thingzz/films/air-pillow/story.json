@@ -8,11 +8,18 @@
    "t1": 2.421
   },
   {
-   "t0": 3.1,
-   "text": "It's a scam! I'll fix it.",
+   "t0": 3.0,
+   "text": "It's a scam!",
    "hw": "scam!",
    "who": "gus",
-   "t1": 5.401
+   "t1": 4.301
+  },
+  {
+   "t0": 4.31,
+   "text": "Out with the air!",
+   "hw": "air!",
+   "who": "gus",
+   "t1": 5.95
   },
   {
    "t0": 8.15,
@@ -86,7 +93,14 @@
    "text": "And it's not normal air.",
    "hw": "not",
    "who": "nana",
-   "t1": 40.408
+   "t1": 40.3
+  },
+  {
+   "t0": 40.3,
+   "text": "It's nitrogen.",
+   "hw": "nitrogen.",
+   "who": "nana",
+   "t1": 41.6
   },
   {
    "t0": 41.65,
@@ -145,9 +159,14 @@
    "text": "Half this chip bag is AIR?!"
   },
   {
-   "t0": 3.1,
-   "t1": 5.401,
-   "text": "It's a scam! I'll fix it."
+   "t0": 3.0,
+   "t1": 4.301,
+   "text": "It's a scam!"
+  },
+  {
+   "t0": 4.31,
+   "t1": 5.95,
+   "text": "Out with the air!"
   },
   {
    "t0": 8.15,
@@ -203,6 +222,11 @@
    "t0": 38.3,
    "t1": 40.408,
    "text": "And it's not normal air."
+  },
+  {
+   "t0": 40.3,
+   "t1": 41.6,
+   "text": "It's nitrogen."
   },
   {
    "t0": 41.65,

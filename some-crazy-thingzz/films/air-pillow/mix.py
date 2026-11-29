@@ -123,6 +123,10 @@ def bagpop():
 def bird(f0=3200):
     d = .16; tt = t_(d); return np.sin(2 * np.pi * np.cumsum(f0 * (1 + .25 * np.sin(2 * np.pi * 22 * tt))) / SR) * env(d, .01, .05)
 
+def chew():   # a stale chip chewed: two soft, damp, low munches (no crunch at all)
+    x = np.zeros(int(.6 * SR))
+    for k, t0 in enumerate((0, .26)): d = .16; m = lp(brown(d), 380 + 60 * k) * env(d, .02, .08); i = int(t0 * SR); x[i:i + len(m)] += m
+    return norm(x) * .8
 def bend(): d = .7; tt = t_(d); return norm(np.sin(2 * np.pi * np.cumsum(300 * (1 - .4 * tt / d) * (1 + .03 * np.sin(2 * np.pi * 9 * tt))) / SR) * env(d, .05, .2)) * .5   # a soft rubbery squeak
 def snap():   # a big crisp snap: a click, then a loud crunch
     x = np.zeros(int(.4 * SR)); c = hp(click(3.5, 1), 1500); x[:len(c)] += c[:len(x)]; k = crunch(); x[:len(k)] += k[:len(x)] * 1.2; return norm(x)
@@ -132,8 +136,9 @@ for e in E['ev']:
     if e.get('hit'): add_ = lambda x, t, g, pan=0: add(buf, x, t, min(.62, g * HIT), pan)
     else: add_ = lambda x, t, g, pan=0: add(buf, x, t, g, pan)
     H = (lambda x: norm(np.tanh(norm(x) * 2.5))) if e.get('hit') else (lambda x: x)   # a hit on a spiky sound is saturated: denser, so it lands over the voice before it
-    if ty == 'rip': add_(rip(), t, .24, (rng.random() - .5) * .3)
-    elif ty == 'pffft': add_(pffft(p), t, .3, 0)
+    HK = (lambda x: x * np.interp(t + np.arange(len(x)) / SR, [0, .05, .1, 9], [1, 1, .12, .12])) if t < .1 else (lambda x: x)   # frame 0: the blast drops 18 dB before line 1's first word (0.16)
+    if ty == 'rip': add_(HK(rip()), t, .24, (rng.random() - .5) * .3)
+    elif ty == 'pffft': add_(HK(pffft(p)), t, .3, 0)
     elif ty == 'plink': add_(plink(), t, .16, .1)
     elif ty == 'bwomp': add_(bwomp(), t, .14, 0)
     elif ty == 'stab': add_(stab(), t, .2, .1)
@@ -161,6 +166,7 @@ for e in E['ev']:
     elif ty == 'blow': add_(blow(), t, .16, 0)
     elif ty == 'pop': add_(H(bagpop()), t, .36, 0)
     elif ty == 'bend': add_(bend(), t, .1, .1)
+    elif ty == 'chew': add_(chew(), t, .16, -.1)
     elif ty == 'snap': add_(H(snap()), t, .42, .1)
     elif ty in ('tada', 'hmm', 'giggle', 'birds'): pass   # in the score, the extras or the bed below
 
@@ -180,7 +186,7 @@ for t in np.arange(.3, DUR, .9):
     if any(a <= t < b for a, b in inside): continue
     for k in range(int(1 + rng.random() * 3)):
         b = bird(2600 + rng.random() * 1800); i = int((t + rng.random() * .6 + k * .12) * SR); birds[i:i + len(b)] += b[:max(0, N - i)] * (.4 + .6 * rng.random())
-ans = np.zeros(N); ans[int(44.55 * SR):int(50.35 * SR)] = 1; ans = uniform_filter1d(ans, int(.3 * SR))   # the answer: birds and a breeze only
+ans = np.zeros(N); ans[int(44.55 * SR):int(50.0 * SR)] = 1; ans = uniform_filter1d(ans, int(.3 * SR))   # the answer: birds and a breeze only
 add(buf, birds * (.018 + .03 * ans), 0, 1.0, .25)
 add(buf, air * ans[:len(air)] * .05, 0, 1.0, 0)
 

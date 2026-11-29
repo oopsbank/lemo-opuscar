@@ -400,10 +400,10 @@ export function drawPartyProp(T, pr, h, lw) {
     for (const s of [-1, 1]) T.line([[s * 1.2, -2], [s * (2.4 + (pr.open ?? 1) * 2), 24]], lw * .55, '#8d939b');
     for (const s of [-1, 1]) T.line([[s * (2.4 + (pr.open ?? 1) * 2), 24], [s * (1.4 + (pr.open ?? 1) * 2), 28]], lw * .55, '#8d939b');
     T.shape(rr(-2.6, -6, 5.2, 8, 1.5), { fill: '#2a2a2e', lw: lw * .5 });
-  } else if (pr.kind === 'chip') {   // one golden chip held up; `bite` takes a crescent off, `limp` 0–1 droops it like rubber (stale), `snap` 0–1 breaks it in two
+  } else if (pr.kind === 'chip') {   // one golden chip held up; `bite` takes a crescent off, `limp` 0–1 droops it like rubber, `stale` pales it, `snap` 0–1 breaks it in two
     const limp = pr.limp ?? 0, sn = pr.snap ?? 0, el = (a0, a1, n = 14) => { const q = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, r = 1 + .06 * Math.sin(a * 5); q.push([Math.cos(a) * 11 * r, -8 + Math.sin(a) * 9 * r]); } return q; };
     const droop = ([x, y]) => [x, y + limp * Math.pow(Math.max(0, x + 11) / 22, 2) * 18];
-    const fill = limp > .05 ? '#d8c890' : '#ffd36a', ridge = limp > .05 ? '#b8a46a' : '#d8a040';
+    const pale = limp > .05 || pr.stale, fill = pale ? '#d8c890' : '#ffd36a', ridge = pale ? '#b8a46a' : '#d8a040';   // `stale`: the pale colour without the droop
     const ridges = () => { T.line(quad([-7, -6], [0, -12], [7, -8]).map(droop), lw * .35, ridge); T.line(quad([-6, -2], [1, -7], [8, -3]).map(droop), lw * .35, ridge); };
     if (sn <= 0) {
       const pts = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, r = 1 + .06 * Math.sin(a * 5); let x = Math.cos(a) * 11 * r, y = -8 + Math.sin(a) * 9 * r; if (pr.bite && Math.hypot(x - 9, y + 14) < 7) { const k = 7 / Math.hypot(x - 9, y + 14); x = 9 + (x - 9) * k; y = -14 + (y + 14) * k; } pts.push([x, y]); }

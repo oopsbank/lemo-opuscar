@@ -4,23 +4,39 @@
   "at": 0.12,
   "who": "gus",
   "voice": "am_puck",
-  "speed": 1.05,
-  "text": "Half this chip bag is AIR?!",
-  "groups": [
-   6
-  ]
- },
- {
-  "id": "L02",
-  "at": 3.1,
-  "who": "gus",
-  "voice": "am_puck",
   "speed": 1.0,
-  "text": "It's a scam! I'll fix it.",
+  "text": "Half this chip bag is air?!",
   "groups": [
    6
   ],
-  "hw": "scam!"
+  "cap": "Half this chip bag is AIR?!"
+ },
+ {
+  "id": "L02a",
+  "at": 3.0,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "It's a scam!",
+  "groups": [
+   3
+  ],
+  "hw": "scam!",
+  "capFrom": 3.0
+ },
+ {
+  "id": "L02b",
+  "at": 4.3,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.05,
+  "text": "Out with the air!",
+  "groups": [
+   4
+  ],
+  "hw": "air!",
+  "capFrom": 4.31,
+  "capTo": 5.95
  },
  {
   "id": "L03",
@@ -141,7 +157,7 @@
   "hw": "breaking."
  },
  {
-  "id": "L13",
+  "id": "L13a",
   "at": 38.3,
   "who": "nana",
   "voice": "bf_isabella",
@@ -151,6 +167,20 @@
    5
   ],
   "hw": "not"
+ },
+ {
+  "id": "L13b",
+  "at": 40.2,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 1.0,
+  "text": "It's nitrogen.",
+  "groups": [
+   2
+  ],
+  "hw": "nitrogen.",
+  "capFrom": 40.3,
+  "capTo": 41.6
  },
  {
   "id": "L14",

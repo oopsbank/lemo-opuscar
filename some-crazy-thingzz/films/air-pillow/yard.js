@@ -1,7 +1,7 @@
 // yard.js — the one set of "Air Pillow": a backyard birthday party in low gold afternoon sun (from front-left; long shadows toward the back).
 // Real scale (metres, y up, the camera mostly looks toward −z). Painted wood and metal with wear, a green lawn, a stone path, never toy plastic.
 // Layout (top view): house + porch back-right (deck top y .48, 3 steps down toward +z at x ≈ 3), picket fence across the back (z −7.5), the big tree
-// back-left with a tyre swing, the picnic table centre (z −2.2), the red metal slide left (chute running toward +z), the BBQ right, the DJ table by the porch.
+// back-left with a tyre swing, the picnic table centre (z −2.2), the yellow metal slide left (chute running toward +z), the BBQ right, the DJ table by the porch.
 import * as THREE from 'three';
 import { paint, mat, fbm, h2, rbox, cyl, box, paintedMetal, wood, grass, foliage } from './set.js';
 import { clamp, lerp } from '/core/lib.js';
@@ -79,10 +79,10 @@ export function buildYard(scene) {
   // —— bunting from the branch to the porch post, sagging ——
   { const a = V(-2.2, 2.6, -5.75), b = V(1.85, 2.0, -5.05), n = 22, cols = ['#e8432e', '#ffcc2a', '#2bb5a8', '#7d5aa8', '#ff8ac0'], pts = [];
     for (let i = 0; i <= 40; i++) { const t = i / 40; pts.push(a.clone().lerp(b, t).add(V(0, -Math.sin(Math.PI * t) * .35, 0))); }
-    const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .006, 4), M('#f6f2e8', .8)); scene.add(line); Y.objs.push(line);
+    const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .006, 4), M('#f6f2e8', .8)); scene.add(line); Y.objs.push(line); Y.bunting = [line];
     for (let i = 1; i < n; i++) { const t = i / n, p = a.clone().lerp(b, t).add(V(0, -Math.sin(Math.PI * t) * .35, 0)), g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute([-.07, 0, 0, .07, 0, 0, 0, -.16, 0], 3)); g.computeVertexNormals();
-      const f = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: cols[i % cols.length], roughness: .7, side: THREE.DoubleSide })); f.position.copy(p); f.rotation.y = -.17; f.castShadow = true; scene.add(f); Y.objs.push(f); } }
+      const f = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: cols[i % cols.length], roughness: .7, side: THREE.DoubleSide })); f.position.copy(p); f.rotation.y = -.17; f.castShadow = true; scene.add(f); Y.objs.push(f); Y.bunting.push(f); } }
 
   // —— picnic table with a gingham cloth, benches ——
   const tw = mat(wood({ planks: 5, cols: ['#7a5a3a', '#94704a', '#a8845a', '#b8946a'], seed: 67 }), [1, 1], { bump: .5 });
@@ -112,8 +112,9 @@ export function buildYard(scene) {
       const s = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(base, V(x, y - .13, z)), 2, .002, 4), M('#f6f2e8', .8)); Y.balloons.add(s); }); }
   add(Y.balloons, -.95, .76, -2.62);
 
-  // —— the red metal slide (left): ladder at the back, platform 1.45 high, chute toward +z, a stone slab at the bottom ——
-  const red = mat(paintedMetal('#d8342a', { chips: .04, seed: 81, grime0: .85 }), [1, 2], { metal: .35, bump: .4 }), steel = M('#c8ccd2', .35, .8);
+  // —— the yellow metal slide (left): ladder at the back, platform 1.45 high, chute toward +z, a stone slab at the bottom ——
+  //    (yellow, not red: the red chip bags have to stand out on it in the test and the race)
+  const red = mat(paintedMetal('#f2b51e', { chips: .04, seed: 81, grime0: .85 }), [1, 2], { metal: .35, bump: .4 }), steel = M('#c8ccd2', .35, .8);
   Y.slide = { x: -2.6, top: V(-2.6, 1.45, -2.05), bot: V(-2.6, .34, .05), w: .56 };
   { const g = new THREE.Group(), L = Y.slide.top.distanceTo(Y.slide.bot), ang = Math.atan2(Y.slide.top.y - Y.slide.bot.y, Y.slide.bot.z - Y.slide.top.z);
     const ch = box(.56, .025, L, red); ch.position.set(0, 0, 0); g.add(ch); for (const s of [-1, 1]) { const w = box(.035, .12, L, red); w.position.set(s * .3, .05, 0); g.add(w); }
