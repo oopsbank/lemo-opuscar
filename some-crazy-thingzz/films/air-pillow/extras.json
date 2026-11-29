@@ -1,0 +1,42 @@
+[
+ {
+  "id": "x_yay",
+  "text": "Yaaay!",
+  "voice": "af_sky",
+  "speed": 1.15,
+  "at": 9.8,
+  "who": "twins"
+ },
+ {
+  "id": "x_achoo",
+  "text": "Ah-choo!",
+  "voice": "af_nova",
+  "speed": 1.1,
+  "at": 18.25,
+  "who": "twins"
+ },
+ {
+  "id": "x_ooh",
+  "text": "Ooooh!",
+  "voice": "af_sky",
+  "speed": 1.0,
+  "at": 35.85,
+  "who": "twins"
+ },
+ {
+  "id": "x_ahh",
+  "text": "Ahhh.",
+  "voice": "am_puck",
+  "speed": 0.9,
+  "at": 58.25,
+  "who": "gus"
+ },
+ {
+  "id": "x_whoa",
+  "text": "Whoa!",
+  "voice": "am_puck",
+  "speed": 1.1,
+  "at": 0.02,
+  "who": "gus"
+ }
+]

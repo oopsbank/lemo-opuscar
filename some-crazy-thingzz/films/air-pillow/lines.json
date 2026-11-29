@@ -1,0 +1,239 @@
+[
+ {
+  "id": "L01",
+  "at": 0.12,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.05,
+  "text": "Half this chip bag is AIR?!",
+  "groups": [
+   6
+  ]
+ },
+ {
+  "id": "L02",
+  "at": 3.1,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "It's a scam! I'll fix it.",
+  "groups": [
+   6
+  ],
+  "hw": "scam!"
+ },
+ {
+  "id": "L03",
+  "at": 8.15,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "Twelve bags in one box!",
+  "groups": [
+   5
+  ],
+  "hw": "Twelve"
+ },
+ {
+  "id": "L04",
+  "at": 11.45,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "Almost there!",
+  "groups": [
+   2
+  ]
+ },
+ {
+  "id": "L05",
+  "at": 12.7,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "Chips for everyone!",
+  "groups": [
+   3
+  ]
+ },
+ {
+  "id": "L06",
+  "at": 15.15,
+  "who": "dad",
+  "voice": "am_adam",
+  "speed": 1.0,
+  "text": "Is that sand?",
+  "groups": [
+   3
+  ],
+  "hw": "sand?"
+ },
+ {
+  "id": "L07",
+  "at": 16.8,
+  "who": "girl",
+  "voice": "af_sky",
+  "speed": 1.05,
+  "text": "My chips are all crumbs!",
+  "groups": [
+   5
+  ],
+  "hw": "crumbs!"
+ },
+ {
+  "id": "L08",
+  "at": 21.1,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "Actually.",
+  "groups": [
+   1
+  ],
+  "hw": "Actually."
+ },
+ {
+  "id": "L09",
+  "at": 22.7,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "That air was a pillow.",
+  "groups": [
+   5
+  ],
+  "hw": "pillow."
+ },
+ {
+  "id": "L10",
+  "at": 24.9,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 0.95,
+  "text": "A pillow... for chips?",
+  "groups": [
+   4
+  ],
+  "cap": "A pillow? For chips?"
+ },
+ {
+  "id": "L11",
+  "at": 28.45,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "Which bag survives?",
+  "groups": [
+   3
+  ],
+  "hw": "survives?"
+ },
+ {
+  "id": "L12",
+  "at": 35.3,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "The air stops them from breaking.",
+  "groups": [
+   6
+  ],
+  "hw": "breaking."
+ },
+ {
+  "id": "L13",
+  "at": 38.3,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "And it's not normal air.",
+  "groups": [
+   5
+  ],
+  "hw": "not"
+ },
+ {
+  "id": "L14",
+  "at": 41.65,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "This gas stops chips going stale.",
+  "groups": [
+   6
+  ],
+  "hw": "stale."
+ },
+ {
+  "id": "L15a",
+  "at": 44.75,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.85,
+  "text": "That air protects your chips,",
+  "groups": [
+   5
+  ],
+  "hw": "protects"
+ },
+ {
+  "id": "L15b",
+  "at": 46.8,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.85,
+  "text": "so it isn't a scam.",
+  "groups": [
+   5
+  ],
+  "hw": "isn't"
+ },
+ {
+  "id": "L16",
+  "at": 50.5,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "Why is this one so big?",
+  "groups": [
+   6
+  ],
+  "hw": "big?"
+ },
+ {
+  "id": "L17",
+  "at": 52.9,
+  "who": "nana",
+  "voice": "bf_isabella",
+  "speed": 0.9,
+  "text": "Okay. That one's a little greedy.",
+  "groups": [
+   6
+  ],
+  "hw": "greedy."
+ },
+ {
+  "id": "L18",
+  "at": 55.35,
+  "who": "girl",
+  "voice": "af_sky",
+  "speed": 1.05,
+  "text": "They are so crunchy!",
+  "groups": [
+   4
+  ],
+  "hw": "crunchy!"
+ },
+ {
+  "id": "L19",
+  "at": 57.15,
+  "who": "gus",
+  "voice": "am_puck",
+  "speed": 1.0,
+  "text": "Best pillow ever.",
+  "groups": [
+   3
+  ],
+  "hw": "pillow"
+ }
+]
